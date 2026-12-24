@@ -2203,6 +2203,7 @@ async function classroomRequest(url) {
 /* LOAD CLASSROOM COURSES */
 
 async function loadClassroomCourses() {
+   console.log("CLASSROOM REFRESH STARTED");
 
     const coursesContainer =
         document.getElementById("classroomCourses");
@@ -2264,6 +2265,7 @@ async function loadClassroomCourses() {
 /* LOAD ASSIGNMENTS FOR EACH COURSE */
 
 async function loadCourseAssignments(course, container) {
+   console.log("LOADING COURSEWORK FOR:", course.name);
 
     
 /* LOAD ASSIGNMENTS WITH SUBMISSION STATUS */
