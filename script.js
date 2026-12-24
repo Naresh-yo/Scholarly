@@ -2401,14 +2401,205 @@ async function loadClassroomCourses() {
 /* =========================================
   
 /* =========================================
+  
+/* =========================================
+   SCHOLARLY - ASSIGNMENT MANAGEMENT
+========================================= */
+
+// Store imported assignments
+window.scholarlyAssignments =
+    window.scholarlyAssignments || [];
+
+// Remember course semester selections
+window.scholarlyCourseSemesters =
+    window.scholarlyCourseSemesters || JSON.parse(
+        localStorage.getItem("scholarlyCourseSemesters") || "{}"
+    );
+
+
+/* =========================================
+   UPDATE ASSIGNMENT STATISTICS
+========================================= */
+
+function updateAssignmentStatistics() {
+
+    const assignments = window.scholarlyAssignments;
+
+    const total = assignments.length;
+
+    const submitted = assignments.filter(a =>
+        a.state === "TURNED_IN" ||
+        a.state === "RETURNED"
+    ).length;
+
+    const overdue = assignments.filter(a =>
+        a.isOverdue
+    ).length;
+
+    const pending = assignments.filter(a =>
+        !["TURNED_IN", "RETURNED"].includes(a.state) &&
+        !a.isOverdue
+    ).length;
+
+    document.getElementById("totalAssignments").textContent = total;
+    document.getElementById("pendingAssignments").textContent = pending;
+    document.getElementById("submittedAssignments").textContent = submitted;
+    document.getElementById("overdueAssignments").textContent = overdue;
+}
+
+
+/* =========================================
+   FILTER ASSIGNMENTS BY SEMESTER
+========================================= */
+
+function filterAssignmentsBySemester() {
+
+    const filter = document.getElementById(
+        "assignmentSemesterFilter"
+    );
+
+    if (!filter) return;
+
+    const selectedSemester = filter.value;
+
+    document.querySelectorAll(".assignment-course-group").forEach(group => {
+
+        let visibleCount = 0;
+
+        group.querySelectorAll(".assignment-card").forEach(card => {
+
+            const matches =
+                selectedSemester === "all" ||
+                card.dataset.semester === selectedSemester;
+
+            card.hidden = !matches;
+
+            if (matches) visibleCount++;
+        });
+
+        group.hidden = visibleCount === 0;
+    });
+
+    const count = window.scholarlyAssignments.filter(a =>
+        selectedSemester === "all" ||
+        a.semester === selectedSemester
+    ).length;
+
+    document.getElementById("assignmentCountLabel").textContent =
+        count + " Assignments";
+}
+
+
+/* =========================================
+   INITIALIZE SEMESTER FILTER
+========================================= */
+
+function initializeAssignmentFilter() {
+
+    const filter = document.getElementById(
+        "assignmentSemesterFilter"
+    );
+
+    if (!filter || filter.dataset.initialized) return;
+
+    filter.dataset.initialized = "true";
+
+    filter.addEventListener("change", filterAssignmentsBySemester);
+}
+
+
+/* =========================================
    LOAD ASSIGNMENTS FOR EACH COURSE
 ========================================= */
 
 async function loadCourseAssignments(course, container) {
 
     try {
+
         console.log("Loading coursework for:", course.name);
 
+        initializeAssignmentFilter();
+
+        // Create course group
+        const courseGroup = document.createElement("div");
+
+        courseGroup.className = "assignment-course-group";
+
+        courseGroup.dataset.courseId = course.id;
+
+        // Course heading
+        const heading = document.createElement("div");
+
+        heading.className = "assignment-course-heading";
+
+        const courseTitle = document.createElement("h3");
+
+        courseTitle.textContent = course.name;
+
+        // Semester selector for this course
+        const semesterSelect = document.createElement("select");
+
+        semesterSelect.className = "course-semester-select";
+
+        semesterSelect.setAttribute(
+            "aria-label",
+            "Select semester for " + course.name
+        );
+
+        semesterSelect.innerHTML = `
+            <option value="">Choose Semester</option>
+            <option value="1">Semester 1</option>
+            <option value="2">Semester 2</option>
+            <option value="3">Semester 3</option>
+            <option value="4">Semester 4</option>
+            <option value="5">Semester 5</option>
+            <option value="6">Semester 6</option>
+        `;
+
+        const savedSemester =
+            window.scholarlyCourseSemesters[course.id] || "";
+
+        semesterSelect.value = savedSemester;
+
+        heading.append(courseTitle, semesterSelect);
+
+        courseGroup.appendChild(heading);
+
+        // Assignment cards container
+        const cardsContainer = document.createElement("div");
+
+        cardsContainer.className = "assignment-course-cards";
+
+        courseGroup.appendChild(cardsContainer);
+
+        container.appendChild(courseGroup);
+
+        // Save semester selection
+        semesterSelect.addEventListener("change", function () {
+
+            window.scholarlyCourseSemesters[course.id] =
+                semesterSelect.value;
+
+            localStorage.setItem(
+                "scholarlyCourseSemesters",
+                JSON.stringify(window.scholarlyCourseSemesters)
+            );
+
+            window.scholarlyAssignments.forEach(assignment => {
+
+                if (assignment.courseId === course.id) {
+                    assignment.semester = semesterSelect.value;
+                }
+            });
+
+            cardsContainer.querySelectorAll(".assignment-card").forEach(card => {
+                card.dataset.semester = semesterSelect.value;
+            });
+
+            filterAssignmentsBySemester();
+        });
+
+        // Fetch coursework
         const url =
             `https://classroom.googleapis.com/v1/courses/${encodeURIComponent(course.id)}/courseWork`;
 
@@ -2419,80 +2610,178 @@ async function loadCourseAssignments(course, container) {
         console.log("Assignments found:", assignments.length, assignments);
 
         if (assignments.length === 0) {
-            const empty = document.createElement("div");
-            empty.className = "insight-item";
-            empty.textContent = `No assignments found in ${course.name}.`;
-            container.appendChild(empty);
+
+            const empty = document.createElement("p");
+
+            empty.className = "assignment-empty";
+
+            empty.textContent = "No assignments found in this course.";
+
+            cardsContainer.appendChild(empty);
+
             return;
         }
 
+        // Load each assignment
         for (const assignment of assignments) {
 
-            const card = document.createElement("div");
-            card.className = "insight-item";
-
-            const title = document.createElement("strong");
-            title.textContent = assignment.title || "Untitled assignment";
-
-            const courseName = document.createElement("small");
-            courseName.textContent = course.name;
-
-            const dueDate = document.createElement("small");
-
-            if (assignment.dueDate) {
-                const date = assignment.dueDate;
-
-                dueDate.textContent =
-                    `Due: ${date.day}/${date.month}/${date.year}`;
-            } else {
-                dueDate.textContent = "No due date";
-            }
-
-            const status = document.createElement("small");
+            let submission = null;
 
             try {
+
                 const submissionUrl =
                     `https://classroom.googleapis.com/v1/courses/${encodeURIComponent(course.id)}/courseWork/${encodeURIComponent(assignment.id)}/studentSubmissions?userId=me`;
 
                 const submissionData =
                     await classroomRequest(submissionUrl);
 
-                const submission =
-                    submissionData.studentSubmissions?.[0];
-
-                const states = {
-                    NEW: "Not submitted",
-                    CREATED: "Assigned",
-                    TURNED_IN: "Turned in",
-                    RETURNED: "Returned by teacher",
-                    RECLAIMED_BY_STUDENT: "Unsubmitted"
-                };
-
-                status.textContent = submission
-                    ? "Status: " + (states[submission.state] || submission.state)
-                    : "Status unavailable";
-
-                if (submission?.assignedGrade !== undefined) {
-                    const grade = document.createElement("small");
-                    grade.textContent = "Grade: " + submission.assignedGrade;
-                    card.appendChild(grade);
-                }
+                submission =
+                    submissionData.studentSubmissions?.[0] || null;
 
             } catch (error) {
+
                 console.error("Submission error:", error);
-                status.textContent = "Status unavailable";
+
             }
 
-            card.append(title, courseName, dueDate, status);
+            const state = submission?.state || "UNKNOWN";
 
-            container.appendChild(card);
+            const states = {
+                NEW: "Not submitted",
+                CREATED: "Assigned",
+                TURNED_IN: "Turned in",
+                RETURNED: "Returned by teacher",
+                RECLAIMED_BY_STUDENT: "Unsubmitted"
+            };
+
+            const statusText =
+                states[state] || "Status unavailable";
+
+            // Check deadline
+            let dueText = "No deadline";
+
+            let isOverdue = false;
+
+            if (assignment.dueDate) {
+
+                const date = assignment.dueDate;
+
+                const dueDate = new Date(
+                    date.year,
+                    date.month - 1,
+                    date.day,
+                    23, 59, 59
+                );
+
+                dueText = "Due: " +
+                    date.day + "/" +
+                    date.month + "/" +
+                    date.year;
+
+                isOverdue =
+                    dueDate < new Date() &&
+                    !["TURNED_IN", "RETURNED"].includes(state);
+            }
+
+            // Determine status colour
+            let statusClass = "assignment-status--assigned";
+
+            if (state === "TURNED_IN") {
+                statusClass = "assignment-status--turned-in";
+            } else if (state === "RETURNED") {
+                statusClass = "assignment-status--returned";
+            } else if (isOverdue) {
+                statusClass = "assignment-status--overdue";
+            }
+
+            // Save assignment data
+            const assignmentData = {
+                id: assignment.id,
+                courseId: course.id,
+                courseName: course.name,
+                title: assignment.title || "Untitled assignment",
+                state: state,
+                semester: savedSemester,
+                dueText: dueText,
+                isOverdue: isOverdue
+            };
+
+            window.scholarlyAssignments.push(assignmentData);
+
+            // Create card
+            const card = document.createElement("div");
+
+            card.className = "assignment-card";
+
+            card.dataset.semester = savedSemester;
+
+            // Assignment title
+            const title = document.createElement("strong");
+
+            title.textContent = assignmentData.title;
+
+            // Deadline
+            const deadline = document.createElement("small");
+
+            deadline.className = "assignment-deadline";
+
+            deadline.textContent = dueText;
+
+            // Status badge
+            const status = document.createElement("span");
+
+            status.className =
+                "assignment-status " + statusClass;
+
+            status.textContent =
+                isOverdue ? "Overdue" : statusText;
+
+            // Course name
+            const courseLabel = document.createElement("small");
+
+            courseLabel.className = "assignment-course-label";
+
+            courseLabel.textContent = course.name;
+
+            card.append(
+                title,
+                courseLabel,
+                deadline,
+                status
+            );
+
+            // Display grade if available
+            if (submission?.assignedGrade !== undefined) {
+
+                const grade = document.createElement("small");
+
+                grade.className = "assignment-grade";
+
+                grade.textContent =
+                    "Grade: " + submission.assignedGrade;
+
+                card.appendChild(grade);
+            }
+
+            cardsContainer.appendChild(card);
         }
 
-    } catch (error) {
-        console.error("Assignment loading error:", course.name, error);
+        updateAssignmentStatistics();
 
-        const errorItem = document.createElement("div");
-        errorItem.className = "insight-item";
+        filterAssignmentsBySemester();
+
+    } catch (error) {
+
+        console.error(
+            "Assignment loading error:",
+            course.name,
+            error
+        );
+
+        const errorItem = document.createElement("p");
+
+        errorItem.className = "assignment-empty";
+
         errorItem.textContent =
             `Unable to load assignments for ${course.name}: ${error.message}`;
 
