@@ -1072,3 +1072,11 @@ button {
     margin: 0 auto 5px;
     object-fit: contain;
 }
+.sidebar-brand-logo {
+    width: 180px;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+}
