@@ -2399,134 +2399,60 @@ async function loadClassroomCourses() {
 
 
 /* =========================================
-   6. LOAD ASSIGNMENTS FOR EACH COURSE
+  
+/* =========================================
+   LOAD ASSIGNMENTS FOR EACH COURSE
 ========================================= */
 
 async function loadCourseAssignments(course, container) {
 
-    let assignmentCount = 0;
-
     try {
+        console.log("Loading coursework for:", course.name);
 
-        let assignments = [];
-        let nextPageToken = null;
+        const url =
+            `https://classroom.googleapis.com/v1/courses/${encodeURIComponent(course.id)}/courseWork`;
 
-        // Fetch all coursework for this course.
+        const data = await classroomRequest(url);
 
-        do {
+        const assignments = data.courseWork || [];
 
-            let url =
-                "https://classroom.googleapis.com/v1/courses/" +
-                encodeURIComponent(course.id) +
-                "/courseWork?pageSize=100";
-
-            if (nextPageToken) {
-                url += "&pageToken=" +
-                    encodeURIComponent(nextPageToken);
-            }
-
-            const data = await classroomRequest(url);
-
-            assignments = assignments.concat(
-                data.courseWork || []
-            );
-
-            nextPageToken = data.nextPageToken || null;
-
-        } while (nextPageToken);
-
-
-        console.log(
-            "COURSEWORK FOR " + course.name + ":",
-            assignments
-        );
-
+        console.log("Assignments found:", assignments.length, assignments);
 
         if (assignments.length === 0) {
-            return 0;
+            const empty = document.createElement("div");
+            empty.className = "insight-item";
+            empty.textContent = `No assignments found in ${course.name}.`;
+            container.appendChild(empty);
+            return;
         }
-
-
-        // Create a heading for each course.
-
-        const courseHeading = document.createElement("h3");
-        courseHeading.textContent = course.name;
-
-        container.appendChild(courseHeading);
-
 
         for (const assignment of assignments) {
 
             const card = document.createElement("div");
             card.className = "insight-item";
 
-
-            // ASSIGNMENT TITLE
-
             const title = document.createElement("strong");
-
-            title.textContent =
-                assignment.title || "Untitled assignment";
-
-
-            // COURSE NAME
+            title.textContent = assignment.title || "Untitled assignment";
 
             const courseName = document.createElement("small");
-
-            courseName.textContent =
-                "Course: " + course.name;
-
-
-            // DUE DATE
+            courseName.textContent = course.name;
 
             const dueDate = document.createElement("small");
 
             if (assignment.dueDate) {
-
                 const date = assignment.dueDate;
 
-                const formattedDate = new Date(
-                    date.year,
-                    date.month - 1,
-                    date.day,
-                    date.hours || 0,
-                    date.minutes || 0
-                );
-
                 dueDate.textContent =
-                    "Due: " +
-                    formattedDate.toLocaleDateString("en-IN", {
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric"
-                    });
-
+                    `Due: ${date.day}/${date.month}/${date.year}`;
             } else {
-
                 dueDate.textContent = "No due date";
             }
 
-
-            // SUBMISSION STATUS
-
             const status = document.createElement("small");
 
-            status.textContent = "Checking submission status...";
-
-
-            // GRADE
-
-            let gradeElement = null;
-
-
             try {
-
                 const submissionUrl =
-                    "https://classroom.googleapis.com/v1/courses/" +
-                    encodeURIComponent(course.id) +
-                    "/courseWork/" +
-                    encodeURIComponent(assignment.id) +
-                    "/studentSubmissions?userId=me&pageSize=100";
+                    `https://classroom.googleapis.com/v1/courses/${encodeURIComponent(course.id)}/courseWork/${encodeURIComponent(assignment.id)}/studentSubmissions?userId=me`;
 
                 const submissionData =
                     await classroomRequest(submissionUrl);
@@ -2534,8 +2460,7 @@ async function loadCourseAssignments(course, container) {
                 const submission =
                     submissionData.studentSubmissions?.[0];
 
-
-                const submissionStates = {
+                const states = {
                     NEW: "Not submitted",
                     CREATED: "Assigned",
                     TURNED_IN: "Turned in",
@@ -2543,82 +2468,37 @@ async function loadCourseAssignments(course, container) {
                     RECLAIMED_BY_STUDENT: "Unsubmitted"
                 };
 
+                status.textContent = submission
+                    ? "Status: " + (states[submission.state] || submission.state)
+                    : "Status unavailable";
 
-                if (submission) {
-
-                    status.textContent =
-                        "Status: " +
-                        (
-                            submissionStates[submission.state] ||
-                            submission.state
-                        );
-
-                    if (
-                        submission.assignedGrade !== undefined &&
-                        submission.assignedGrade !== null
-                    ) {
-
-                        gradeElement = document.createElement("small");
-
-                        gradeElement.textContent =
-                            "Grade: " + submission.assignedGrade;
-                    }
-
-                } else {
-
-                    status.textContent =
-                        "Submission status unavailable.";
+                if (submission?.assignedGrade !== undefined) {
+                    const grade = document.createElement("small");
+                    grade.textContent = "Grade: " + submission.assignedGrade;
+                    card.appendChild(grade);
                 }
 
-            } catch (submissionError) {
-
-                console.error(
-                    "Submission status error:",
-                    submissionError
-                );
-
-                status.textContent =
-                    "Submission status unavailable.";
+            } catch (error) {
+                console.error("Submission error:", error);
+                status.textContent = "Status unavailable";
             }
 
-
-            // APPEND ASSIGNMENT DETAILS
-
-            card.append(
-                title,
-                courseName,
-                dueDate,
-                status
-            );
-
-            if (gradeElement) {
-                card.appendChild(gradeElement);
-            }
+            card.append(title, courseName, dueDate, status);
 
             container.appendChild(card);
-
-            assignmentCount++;
         }
 
     } catch (error) {
+        console.error("Assignment loading error:", course.name, error);
 
-        console.error(
-            "Could not load assignments for " + course.name + ":",
-            error
-        );
+        const errorItem = document.createElement("div");
+        errorItem.className = "insight-item";
+        errorItem.textContent =
+            `Unable to load assignments for ${course.name}: ${error.message}`;
 
-        const errorMessage = document.createElement("p");
-
-        errorMessage.textContent =
-            course.name + ": Unable to load assignments. " +
-            error.message;
-
-        container.appendChild(errorMessage);
+        container.appendChild(errorItem);
     }
-
-    return assignmentCount;
 }
-
 
 /* =========================================
    7. INITIALIZE CLASSROOM WHEN PAGE LOADS
