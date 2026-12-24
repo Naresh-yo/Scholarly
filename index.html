@@ -1,0 +1,651 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scholarly | Academic Intelligence</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- AUTHENTICATION -->
+    <section id="authScreen" class="auth-screen">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <div class="auth-logo">S</div>
+                <h1>Scholarly</h1>
+                <p>Your personal academic workspace</p>
+            </div>
+
+            <h2 id="authHeading">Welcome back!</h2>
+            <p class="auth-description" id="authDescription">
+                Sign in to continue your academic journey.
+            </p>
+
+            <button type="button" id="googleLogin" class="google-login">
+                <span class="google-g">G</span>
+                Continue with Google
+            </button>
+
+            <div class="auth-divider"><span>OR</span></div>
+
+            <div class="auth-tabs">
+                <button type="button" id="showLogin" class="auth-tab active">Login</button>
+                <button type="button" id="showSignup" class="auth-tab">Create Account</button>
+            </div>
+
+            <form id="loginForm">
+                <label>Email address</label>
+                <input type="email" id="loginEmail" placeholder="Enter your email" required>
+
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter your password" required>
+
+                <button type="submit" class="primary-button">Sign In</button>
+            </form>
+
+            <form id="signupForm" hidden>
+                <label>Full name</label>
+                <input type="text" id="signupName" placeholder="Enter your full name" required>
+
+                <label>Email address</label>
+                <input type="email" id="signupEmail" placeholder="Enter your email" required>
+
+                <label>Password</label>
+                <input type="password" id="signupPassword" placeholder="Minimum 6 characters" minlength="6" required>
+
+                <button type="submit" class="primary-button">Create Account</button>
+            </form>
+
+            <p id="authMessage" role="status"></p>
+            <p class="auth-footer">Your academic records belong to you.</p>
+        </div>
+    </section>
+
+    <!-- MAIN APPLICATION -->
+    <div class="app-container" hidden>
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="48" height="48" rx="14" fill="#7968F0"/>
+                        <path d="M9 19L24 12L39 19L24 26L9 19Z" fill="white"/>
+                        <path d="M15 22V30C20 34 28 34 33 30V22"
+                              stroke="white" stroke-width="2.5"
+                              fill="none" stroke-linecap="round"/>
+                        <path d="M39 19V29" stroke="white"
+                              stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="39" cy="32" r="2" fill="#F9D978"/>
+                    </svg>
+                </div>
+                <span>Scholarly</span>
+            </div>
+
+            <p class="menu-heading">MAIN MENU</p>
+
+            <nav>
+                <a href="#" class="nav-link active" data-page="dashboard"><span>⌂</span> Dashboard</a>
+                <a href="#" class="nav-link" data-page="performance"><span>▥</span> Academic Performance</a>
+                <a href="#" class="nav-link" data-page="subjects"><span>▤</span> Subjects & Semesters</a>
+                <a href="#" class="nav-link" data-page="calculator"><span>∑</span> Grade Calculator</a>
+                <a href="#" class="nav-link" data-page="analytics"><span>◷</span> Analytics & Reports</a>
+            </nav>
+
+            <p class="menu-heading tools-heading">STUDENT TOOLS</p>
+
+            <nav>
+                <a href="#" class="nav-link" data-page="focus"><span>◉</span> FocusLock</a>
+                <a href="#" class="nav-link" data-page="planner"><span>▦</span> Study Planner</a>
+                <a href="#" class="nav-link" data-page="revision"><span>▣</span> Revision Cards</a>
+                <a href="#" class="nav-link" data-page="assignments"><span>☷</span> Assignments</a>
+                <a href="#" class="nav-link" data-page="attendance"><span>✓</span> Attendance</a>
+                <a href="#" class="nav-link" data-page="notes"><span>▧</span> Notes Manager</a>
+            </nav>
+
+            <div class="sidebar-profile">
+                <label class="profile-avatar" for="profilePictureInput">
+                    <span id="sidebarInitial">S</span>
+                    <img id="sidebarProfileImage" alt="Profile picture" hidden>
+                    <span class="camera-badge">📷</span>
+                </label>
+
+                <div class="profile-details">
+                    <strong id="profileName">Student</strong>
+                    <small>My workspace</small>
+                </div>
+
+                <button id="logoutButton" class="logout-button"
+                        type="button" title="Sign out">↪</button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <small>Scholarly / <span id="breadcrumb">Dashboard</span></small>
+                    <h2 id="pageHeading">Dashboard</h2>
+                </div>
+
+                <label class="avatar avatar-upload" for="profilePictureInput"
+                       title="Change profile picture">
+                    <span id="topbarInitial">S</span>
+                    <img id="topbarProfileImage" alt="Profile picture" hidden>
+                </label>
+            </header>
+
+            <!-- DASHBOARD -->
+            <section class="page-content" id="dashboardPage">
+
+                <div class="welcome-section">
+                    <div>
+                        <span class="eyebrow">YOUR ACADEMIC OVERVIEW</span>
+                        <h1>
+                            Welcome back,
+                            <span id="studentNameDisplay">Student</span>!
+                            👋
+                        </h1>
+                        <p>Here's what's happening with your academic journey.</p>
+                    </div>
+                    <div class="date-display" id="currentDate"></div>
+                </div>
+
+                <!-- DASHBOARD STATISTICS -->
+                <div class="stats-grid">
+
+                    <div class="stat-card purple-card">
+                        <div class="stat-icon">✦</div>
+                        <p>Overall Average</p>
+                        <h2 id="dashboardCGPA">—</h2>
+                        <small>Your academic performance</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">▤</div>
+                        <p>Latest Semester</p>
+                        <h2 id="dashboardLatestSemester">—</h2>
+                        <small id="dashboardLatestAverage">No results saved yet</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">▣</div>
+                        <p>Total Subjects</p>
+                        <h2 id="dashboardSubjects">0</h2>
+                        <small>Across saved semesters</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">◷</div>
+                        <p>Total Credits</p>
+                        <h2 id="dashboardCredits">0</h2>
+                        <small>Across saved semesters</small>
+                    </div>
+
+                </div>
+
+                <!-- DASHBOARD CHART AND INSIGHTS -->
+                <div class="content-grid">
+
+                    <div class="panel">
+                        <div class="panel-title">
+                            <div>
+                                <h3>Academic Progress</h3>
+                                <p>Your actual semester-wise performance</p>
+                            </div>
+                            <span class="panel-tag">Overview</span>
+                        </div>
+
+                        <div id="academicProgressChart" class="chart-placeholder">
+                            <p>Save your semester results to see your academic progress.</p>
+                        </div>
+                    </div>
+
+                    <div class="panel insights-panel">
+                        <h3>Academic Insights</h3>
+                        <p>Stay focused on your academic goals.</p>
+
+                        <div class="insight-item">
+                            <span>✦</span>
+                            <div>
+                                <strong>Set your next target</strong>
+                                <small>Plan your desired academic average.</small>
+                            </div>
+                        </div>
+
+                        <div class="insight-item">
+                            <span>✓</span>
+                            <div>
+                                <strong>Track your subjects</strong>
+                                <small>Keep your semester records updated.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RECENT ACTIVITY AND QUICK ACTIONS -->
+                <div class="content-grid">
+
+                    <div class="panel">
+                        <h3>Recent Activities</h3>
+                        <p>Your latest academic updates.</p>
+
+                        <div id="recentActivityList">
+                            <p>No academic activities yet. Save your first semester results!</p>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Quick Actions</h3>
+
+                        <div class="quick-actions">
+                            <button type="button" class="secondary-button" data-goto="performance">
+                                Academic Performance
+                            </button>
+
+                            <button type="button" class="secondary-button" data-goto="calculator">
+                                Grade Calculator
+                            </button>
+
+                            <button type="button" class="secondary-button" data-goto="focus">
+                                Open FocusLock
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ACADEMIC PERFORMANCE -->
+            <section class="page-content" id="calculatorPage" hidden>
+
+                <div class="welcome-section">
+                    <div>
+                        <span class="eyebrow">ACADEMIC INTELLIGENCE</span>
+                        <h1>Academic Performance</h1>
+                        <p>Monitor, calculate and manage your academic results.</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card purple-card">
+                        <div class="stat-icon">✦</div>
+                        <p>Overall Average</p>
+                        <h2 id="overallCGPA">—</h2>
+                        <small>Across saved semesters</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">▤</div>
+                        <p>Latest Semester Average</p>
+                        <h2 id="latestSGPA">—</h2>
+                        <small>Most recent semester</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">▣</div>
+                        <p>Total Subjects</p>
+                        <h2 id="totalAcademicSubjects">0</h2>
+                        <small>Across all semesters</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">◷</div>
+                        <p>Total Credits</p>
+                        <h2 id="totalAcademicCredits">0</h2>
+                        <small>Credits completed</small>
+                    </div>
+
+                </div>
+
+                <!-- SEMESTER MANAGEMENT -->
+                <div class="panel calculator-panel">
+
+                    <div class="panel-title">
+                        <div>
+                            <h3>Semester Management</h3>
+                            <p>Enter your subjects, credits and marks.</p>
+                        </div>
+                    </div>
+
+                    <label for="semesterSelect">Select Semester</label>
+
+                    <select id="semesterSelect">
+                        <option value="1">Semester 1</option>
+                        <option value="2">Semester 2</option>
+                        <option value="3">Semester 3</option>
+                        <option value="4">Semester 4</option>
+                        <option value="5">Semester 5</option>
+                        <option value="6">Semester 6</option>
+                        <option value="7">Semester 7</option>
+                        <option value="8">Semester 8</option>
+                    </select>
+
+                    <div class="calculator-info">
+                        <strong>Weighted Average Formula</strong>
+                        <p>Average = Sum of (Credits × Marks) / Total Credits</p>
+                    </div>
+
+                    <div class="subject-table">
+                        <div class="subject-row subject-header">
+                            <span>Subject Name</span>
+                            <span>Credits</span>
+                            <span>Marks</span>
+                            <span>Action</span>
+                        </div>
+
+                        <div id="subjectRows">
+                            <div class="subject-row">
+                                <input type="text" placeholder="Subject name" class="subject-name">
+
+                                <input type="number" placeholder="Credits"
+                                       class="subject-credit" min="0.5" step="0.5">
+
+                                <input type="number" placeholder="Marks (0–100)"
+                                       class="subject-grade" min="0" max="100" step="0.1">
+
+                                <button class="remove-subject" type="button">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="calculator-actions">
+                        <button type="button" id="addSubject" class="secondary-button">
+                            + Add Subject
+                        </button>
+
+                        <button type="button" id="calculateSGPA" class="primary-button">
+                            Calculate Average
+                        </button>
+                    </div>
+
+                    <div id="sgpaResult" class="result-card" hidden>
+                        <p>Semester Weighted Average</p>
+                        <h2 id="sgpaValue">0.00</h2>
+                        <p id="creditSummary"></p>
+                        <p id="gradeSummary"></p>
+
+                        <button type="button" id="saveSemester" class="primary-button">
+                            Save Semester Results
+                        </button>
+                    </div>
+                </div>
+
+                <!-- OVERALL AVERAGE -->
+                <div class="panel">
+                    <h3>Academic Average Overview</h3>
+                    <p>
+                        Your overall average is calculated using
+                        the credit-weighted results of your saved semesters.
+                    </p>
+                    <div id="cgpaDetails">No semester records saved yet.</div>
+                </div>
+
+                <!-- SEMESTER HISTORY -->
+                <div class="panel">
+                    <div class="panel-title">
+                        <div>
+                            <h3>Semester History</h3>
+                            <p>Your saved academic records.</p>
+                        </div>
+                    </div>
+
+                    <div id="semesterHistory">
+                        <p>No saved semester results yet.</p>
+                    </div>
+                </div>
+
+                <!-- TARGET AVERAGE -->
+                <div class="panel">
+                    <h3>Target Average Calculator</h3>
+                    <p>Discover the average marks you need in your remaining semesters.</p>
+
+                    <label for="targetCGPA">Desired Average (out of 100)</label>
+                    <input type="number" id="targetCGPA" min="0" max="100"
+                           step="0.1" placeholder="Example: 85">
+
+                    <label for="remainingSemesters">Remaining Semesters</label>
+                    <input type="number" id="remainingSemesters" min="1"
+                           max="8" step="1" placeholder="Example: 3">
+
+                    <button type="button" id="calculateTargetCGPA" class="primary-button">
+                        Calculate Required Average
+                    </button>
+
+                    <div id="targetCGPAResult" class="result-card" hidden>
+                        <h2 id="requiredSGPA">—</h2>
+                        <p id="targetMessage"></p>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- GRADE CALCULATOR -->
+            <section class="page-content" id="gradeCalculatorPage" hidden>
+
+                <div class="welcome-section">
+                    <div>
+                        <span class="eyebrow">QUICK ACADEMIC TOOL</span>
+                        <h1>Grade Calculator</h1>
+                        <p>Calculate a subject's weighted marks quickly.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Quick Weighted Average Calculator</h3>
+                    <p>Enter marks and credits for your subjects.</p>
+
+                    <div id="quickGradeRows">
+                        <div class="quick-grade-row">
+                            <input type="text" placeholder="Subject name" class="quick-subject-name">
+
+                            <input type="number" placeholder="Credits"
+                                   class="quick-subject-credit" min="0.5" step="0.5">
+
+                            <input type="number" placeholder="Marks (0–100)"
+                                   class="quick-subject-marks" min="0" max="100" step="0.1">
+                        </div>
+                    </div>
+
+                    <div class="calculator-actions">
+                        <button type="button" id="addQuickGrade" class="secondary-button">
+                            + Add Subject
+                        </button>
+
+                        <button type="button" id="calculateQuickGrade" class="primary-button">
+                            Calculate Average
+                        </button>
+                    </div>
+
+                    <div id="quickGradeResult" class="result-card" hidden>
+                        <p>Weighted Average</p>
+                        <h2 id="quickGradeValue">—</h2>
+                        <p id="quickGradeDetails"></p>
+                    </div>
+                </div>
+            </section>
+            
+<!-- ANALYTICS & REPORTS -->
+<section class="page-content" id="analyticsPage" hidden>
+
+    <div class="welcome-section">
+        <div>
+            <span class="eyebrow">ACADEMIC INTELLIGENCE</span>
+            <h1>Analytics & Reports</h1>
+            <p>Understand your academic performance and track your progress.</p>
+        </div>
+        <button type="button" id="exportAcademicReport" class="primary-button">
+            Download Academic Report
+        </button>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card purple-card">
+            <p>Overall Average</p>
+            <h2 id="analyticsAverage">—</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Semesters Completed</p>
+            <h2 id="analyticsSemesters">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Subjects Analysed</p>
+            <h2 id="analyticsSubjects">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Performance Trend</p>
+            <h2 id="analyticsTrend">—</h2>
+        </div>
+
+    </div>
+
+    <div class="panel">
+        <h3>Semester Performance</h3>
+        <p>Compare your academic average across semesters.</p>
+        <div id="analyticsSemesterChart">
+            No academic records available yet.
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Subject Performance</h3>
+        <p>Explore your average marks in individual subjects.</p>
+
+        <div class="subject-highlights">
+            <div>
+                <span>Strongest Subject</span>
+                <h3 id="analyticsTopSubject">—</h3>
+            </div>
+
+            <div>
+                <span>Needs Improvement</span>
+                <h3 id="analyticsLowSubject">—</h3>
+            </div>
+        </div>
+
+        <div id="analyticsSubjectList">
+            No subject data available yet.
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Academic Insights</h3>
+        <div id="analyticsInsight">
+            Your academic insights will appear here.
+        </div>
+    </div>
+
+</section>
+
+            <!-- PLACEHOLDER PAGES -->
+           
+<section class="page-content" id="placeholderPage" hidden>
+
+    <div class="section-header">
+        <h2>Subjects & Semesters</h2>
+        <p>Manage your academic records semester by semester.</p>
+    </div>
+
+    <!-- SEMESTER OVERVIEW -->
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <span>Total Semesters</span>
+            <h3 id="managedSemesterCount">0</h3>
+        </div>
+
+        <div class="stat-card">
+            <span>Total Subjects</span>
+            <h3 id="managedSubjectCount">0</h3>
+        </div>
+
+        <div class="stat-card">
+            <span>Total Credits</span>
+            <h3 id="managedCreditCount">0</h3>
+        </div>
+
+        <div class="stat-card">
+            <span>Overall Average</span>
+            <h3 id="managedAverage">0%</h3>
+        </div>
+
+    </div>
+
+    <!-- SEMESTER LIST -->
+    <div class="content-card">
+        <div class="section-header">
+            <h2>Your Semesters</h2>
+            <p>Select a semester to view its subjects.</p>
+        </div>
+
+        <div id="managedSemesterList">
+            <p>No semesters saved yet.</p>
+        </div>
+    </div>
+
+    <!-- SUBJECT DETAILS -->
+    <div class="content-card" id="managedSubjectSection" hidden>
+
+        <div class="section-header">
+            <h2 id="managedSelectedSemester">Semester Details</h2>
+            <p>Subjects and their academic performance.</p>
+        </div>
+
+        <div id="managedSubjectList"></div>
+
+<div id="subjectEditForm" class="content-card" hidden>
+
+    <h3 id="subjectEditHeading">Edit Subject</h3>
+
+    <label>Subject Name</label>
+    <input type="text" id="editSubjectName">
+
+    <label>Marks (out of 100)</label>
+    <input type="number" id="editSubjectMarks"
+           min="0" max="100">
+
+    <label>Credits</label>
+    <input type="number" id="editSubjectCredits"
+           min="1">
+
+    <div class="button-group">
+        <button type="button" id="saveSubjectChanges">
+            Save Changes
+        </button>
+
+        <button type="button" id="cancelSubjectEdit">
+            Cancel
+        </button>
+    </div>
+
+</div>
+
+
+    </div>
+
+</section>
+
+
+    <!-- PROFILE PICTURE -->
+    <input type="file" id="profilePictureInput"
+           accept="image/png,image/jpeg,image/webp" hidden>
+
+    <!-- FIREBASE -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
