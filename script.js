@@ -2452,62 +2452,9 @@ function updateAssignmentStatistics() {
    FILTER ASSIGNMENTS BY SEMESTER
 ========================================= */
 
-function filterAssignmentsBySemester() {
-
-    const filter = document.getElementById(
-        "assignmentSemesterFilter"
-    );
-
-    if (!filter) return;
-
-    const selectedSemester = filter.value;
-
-    document.querySelectorAll(".assignment-course-group").forEach(group => {
-
-        let visibleCount = 0;
-
-        group.querySelectorAll(".assignment-card").forEach(card => {
-
-            const matches =
-                selectedSemester === "all" ||
-                card.dataset.semester === selectedSemester;
-
-            card.hidden = !matches;
-
-            if (matches) visibleCount++;
-        });
-
-        group.hidden = visibleCount === 0;
-    });
-
-    const count = window.scholarlyAssignments.filter(a =>
-        selectedSemester === "all" ||
-        a.semester === selectedSemester
-    ).length;
-
-    document.getElementById("assignmentCountLabel").textContent =
-        count + " Assignments";
-}
-
-
 /* =========================================
    INITIALIZE SEMESTER FILTER
 ========================================= */
-
-function initializeAssignmentFilter() {
-
-    const filter = document.getElementById(
-        "assignmentSemesterFilter"
-    );
-
-    if (!filter || filter.dataset.initialized) return;
-
-    filter.dataset.initialized = "true";
-
-    filter.addEventListener("change", filterAssignmentsBySemester);
-}
-
-
 /* =========================================
   
 /* =========================================
