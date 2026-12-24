@@ -554,19 +554,54 @@
     </div>
 
 </section>
-            <!-- GOOGLE CLASSROOM ASSIGNMENTS -->
+          
+<!-- GOOGLE CLASSROOM ASSIGNMENTS -->
 <section class="page-content" id="assignmentsPage" hidden>
 
     <div class="welcome-section">
         <div>
             <span class="eyebrow">ACADEMIC WORKSPACE</span>
-            <h1>Assignments</h1>
-            <p>Manage your coursework and deadlines in one place.</p>
+            <h1>My Assignments</h1>
+            <p>Manage your coursework, deadlines and submissions.</p>
         </div>
     </div>
 
+    <!-- ASSIGNMENT STATISTICS -->
+    <div class="stats-grid assignment-stats">
+
+        <div class="stat-card assignment-total">
+            <div class="stat-icon">📚</div>
+            <p>Total Assignments</p>
+            <h2 id="totalAssignments">0</h2>
+            <small>Imported coursework</small>
+        </div>
+
+        <div class="stat-card assignment-pending">
+            <div class="stat-icon">📝</div>
+            <p>Pending</p>
+            <h2 id="pendingAssignments">0</h2>
+            <small>Awaiting submission</small>
+        </div>
+
+        <div class="stat-card assignment-submitted">
+            <div class="stat-icon">✓</div>
+            <p>Submitted</p>
+            <h2 id="submittedAssignments">0</h2>
+            <small>Turned in assignments</small>
+        </div>
+
+        <div class="stat-card assignment-overdue">
+            <div class="stat-icon">⏰</div>
+            <p>Overdue</p>
+            <h2 id="overdueAssignments">0</h2>
+            <small>Past due date</small>
+        </div>
+
+    </div>
+
     <!-- CLASSROOM CONNECTION -->
-    <div class="panel">
+    <div class="panel assignment-connection">
+
         <div class="panel-title">
             <div>
                 <h3>Google Classroom</h3>
@@ -587,6 +622,28 @@
                 class="secondary-button" hidden>
             Refresh Assignments
         </button>
+
+    </div>
+
+    <!-- SEMESTER FILTER -->
+    <div class="panel semester-filter-panel">
+
+        <div>
+            <span class="eyebrow">ACADEMIC ORGANISATION</span>
+            <h3>Choose Your Semester</h3>
+            <p>View assignments according to your academic semester.</p>
+        </div>
+
+        <select id="assignmentSemesterFilter">
+            <option value="all">All Semesters</option>
+            <option value="1">Semester 1</option>
+            <option value="2">Semester 2</option>
+            <option value="3">Semester 3</option>
+            <option value="4">Semester 4</option>
+            <option value="5">Semester 5</option>
+            <option value="6">Semester 6</option>
+        </select>
+
     </div>
 
     <!-- CONNECTED COURSES -->
@@ -600,16 +657,26 @@
     </div>
 
     <!-- ASSIGNMENTS LIST -->
-    <div class="panel">
-        <h3>My Assignments</h3>
-        <p>View coursework, deadlines and submission status.</p>
+    <div class="panel assignment-list-panel">
+
+        <div class="panel-title">
+            <div>
+                <h3>Coursework</h3>
+                <p>Your assignments organised by subject.</p>
+            </div>
+            <span class="panel-tag" id="assignmentCountLabel">
+                All Assignments
+            </span>
+        </div>
 
         <div id="classroomAssignments">
             <p>Your imported assignments will appear here.</p>
         </div>
+
     </div>
 
 </section>
+
 
             <!-- PLACEHOLDER PAGES -->
            
