@@ -70,6 +70,15 @@ button {
     margin-bottom: 30px;
 }
 
+.scholarly-logo {
+    display: block;
+    width: 120px !important;
+    max-width: 120px !important;
+    height: 120px !important;
+    object-fit: contain;
+    margin: 0 auto 10px;
+}
+
 .auth-logo {
     width: 48px;
     height: 48px;
@@ -259,6 +268,8 @@ button {
     flex-direction: column;
 }
 
+/* ORIGINAL SIDEBAR BRANDING */
+
 .brand {
     display: flex;
     align-items: center;
@@ -286,6 +297,14 @@ button {
     display: flex;
     flex-direction: column;
     gap: 5px;
+}
+
+.menu-heading {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #9994b5;
+    margin: 0 0 13px 11px;
 }
 
 .nav-link {
@@ -1053,42 +1072,4 @@ button {
         padding-left: 5px;
         padding-right: 5px;
     }
-}
-/* SCHOLARLY OFFICIAL LOGO */
-
-.scholarly-logo {
-    display: block;
-    width: 150px;
-    max-width: 100%;
-    height: auto;
-    margin: 0 auto 5px;
-    object-fit: contain;
-}
-.sidebar-brand-logo {
-    width: 180px;
-    max-width: 100%;
-    height: auto;
-    object-fit: contain;
-    display: block;
-    margin: 0 auto;
-}
-/* SIDEBAR LOGO SIZE */
-
-.sidebar .brand {
-    display: flex !important;
-    justify-content: center;
-    align-items: center;
-    padding: 15px 10px !important;
-    margin-bottom: 15px;
-}
-
-.sidebar .brand .sidebar-brand-logo {
-    width: 110px !important;
-    height: 110px !important;
-    object-fit: contain;
-    display: block;
-}
-
-.sidebar .brand > span {
-    display: none !important;
 }
