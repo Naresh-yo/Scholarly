@@ -262,23 +262,16 @@ button {
 .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding-left: 6px;
-    margin-bottom: 42px;
-    font-size: 23px;
-    font-weight: 800;
-    letter-spacing: -.8px;
-}
-
-.brand-icon {
-    width: 35px;
-    height: 35px;
-    flex-shrink: 0;
-}
-
-.brand-icon svg {
+    justify-content: flex-start;
+    padding: 0;
+    margin-bottom: 30px;
     width: 100%;
-    height: 100%;
+}
+
+.sidebar-brand-logo {
+    width: 115px;
+    height: 115px;
+    object-fit: contain;
     display: block;
 }
 
