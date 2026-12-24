@@ -1080,3 +1080,23 @@ button {
     display: block;
     margin: 0 auto;
 }
+/* SIDEBAR LOGO SIZE */
+
+.sidebar .brand {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    padding: 15px 10px !important;
+    margin-bottom: 15px;
+}
+
+.sidebar .brand .sidebar-brand-logo {
+    width: 110px !important;
+    height: 110px !important;
+    object-fit: contain;
+    display: block;
+}
+
+.sidebar .brand > span {
+    display: none !important;
+}
