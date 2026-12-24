@@ -2104,6 +2104,11 @@ console.log("Scholarly initialized successfully!");
    SCHOLARLY - GOOGLE CLASSROOM INTEGRATION
 ========================================= */
 
+
+/* =========================================
+   SCHOLARLY - GOOGLE CLASSROOM INTEGRATION
+========================================= */
+
 const CLASSROOM_CLIENT_ID =
     "654910239152-5lfaer46us9k227itorve7autb42srd2.apps.googleusercontent.com";
 
@@ -2116,36 +2121,59 @@ let classroomToken = null;
 let classroomTokenClient = null;
 
 
-/* INITIALIZE GOOGLE CLASSROOM */
+/* =========================================
+   1. INITIALIZE GOOGLE CLASSROOM
+========================================= */
 
 function initializeClassroom() {
 
+    const status = document.getElementById("classroomStatus");
+
     if (!window.google?.accounts?.oauth2) {
-        document.getElementById("classroomStatus").textContent =
-            "Google services are still loading. Please refresh the page.";
+        if (status) {
+            status.textContent =
+                "Google services are still loading. Please refresh the page.";
+        }
+
+        console.error("Google Identity Services not loaded.");
         return;
     }
 
     classroomTokenClient =
         google.accounts.oauth2.initTokenClient({
+
             client_id: CLASSROOM_CLIENT_ID,
+
             scope: CLASSROOM_SCOPES,
 
-            callback: async (response) => {
+            callback: async function (response) {
 
                 if (response.error) {
-                    document.getElementById("classroomStatus").textContent =
-                        "Connection failed: " + response.error;
+                    console.error("Classroom authorization error:", response);
+
+                    if (status) {
+                        status.textContent =
+                            "Connection failed: " + response.error;
+                    }
+
                     return;
                 }
 
                 classroomToken = response.access_token;
 
-                document.getElementById("classroomStatus").textContent =
-                    "Google Classroom connected successfully!";
+                if (status) {
+                    status.textContent =
+                        "Google Classroom connected! Loading your data...";
+                }
 
-                document.getElementById("connectClassroom").hidden = true;
-                document.getElementById("refreshClassroom").hidden = false;
+                const connectButton =
+                    document.getElementById("connectClassroom");
+
+                const refreshButton =
+                    document.getElementById("refreshClassroom");
+
+                if (connectButton) connectButton.hidden = true;
+                if (refreshButton) refreshButton.hidden = false;
 
                 await loadClassroomCourses();
             }
@@ -2153,10 +2181,42 @@ function initializeClassroom() {
 }
 
 
-/* CONNECT CLASSROOM ACCOUNT */
+/* =========================================
+   2. CONNECT CLASSROOM ACCOUNT
+========================================= */
 
-document.getElementById("connectClassroom")
-    .addEventListener("click", () => {
+const connectClassroomButton =
+    document.getElementById("connectClassroom");
+
+if (connectClassroomButton) {
+
+    connectClassroomButton.addEventListener("click", function () {
+
+        if (!classroomTokenClient) {
+            initializeClassroom();
+        }
+
+        if (!classroomTokenClient) {
+            return;
+        }
+
+        classroomTokenClient.requestAccessToken({
+            prompt: "consent"
+        });
+    });
+}
+
+
+/* =========================================
+   3. REFRESH CLASSROOM DATA
+========================================= */
+
+const refreshClassroomButton =
+    document.getElementById("refreshClassroom");
+
+if (refreshClassroomButton) {
+
+    refreshClassroomButton.addEventListener("click", function () {
 
         if (!classroomTokenClient) {
             initializeClassroom();
@@ -2164,46 +2224,47 @@ document.getElementById("connectClassroom")
 
         if (classroomTokenClient) {
             classroomTokenClient.requestAccessToken({
-                prompt: "consent"
+                prompt: ""
             });
         }
     });
-
-
-/* REFRESH ASSIGNMENTS */
-
-document.getElementById("refreshClassroom")
-    .addEventListener("click", async () => {
-
-        if (classroomToken) {
-            await loadClassroomCourses();
-        }
-    });
-
-
-/* GOOGLE CLASSROOM API REQUEST */
-
-async function classroomRequest(url) {
-
-    const response = await fetch(url, {
-        headers: {
-            Authorization: `Bearer ${classroomToken}`
-        }
-    });
-
-    if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error?.message || "Classroom API error");
-    }
-
-    return await response.json();
 }
 
 
-/* LOAD CLASSROOM COURSES */
+/* =========================================
+   4. CLASSROOM API REQUEST
+========================================= */
+
+async function classroomRequest(url) {
+
+    if (!classroomToken) {
+        throw new Error("Please connect your Google Classroom account.");
+    }
+
+    const response = await fetch(url, {
+        headers: {
+            Authorization: "Bearer " + classroomToken
+        }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.error?.message ||
+            "Google Classroom API request failed."
+        );
+    }
+
+    return data;
+}
+
+
+/* =========================================
+   5. LOAD ALL ACTIVE COURSES
+========================================= */
 
 async function loadClassroomCourses() {
-   console.log("CLASSROOM REFRESH STARTED");
 
     const coursesContainer =
         document.getElementById("classroomCourses");
@@ -2211,29 +2272,70 @@ async function loadClassroomCourses() {
     const assignmentsContainer =
         document.getElementById("classroomAssignments");
 
+    const status =
+        document.getElementById("classroomStatus");
+
+    if (!coursesContainer || !assignmentsContainer) {
+        console.error("Classroom HTML containers are missing.");
+        return;
+    }
+
+    coursesContainer.replaceChildren();
+    assignmentsContainer.replaceChildren();
+
     coursesContainer.textContent = "Loading your courses...";
     assignmentsContainer.textContent = "Loading assignments...";
 
     try {
 
-        const data = await classroomRequest(
-            "https://classroom.googleapis.com/v1/courses?courseStates=ACTIVE"
-        );
+        let courses = [];
+        let nextPageToken = null;
 
-        const courses = data.courses || [];
+        // Fetch all active courses, including additional pages.
 
-        coursesContainer.innerHTML = "";
-        assignmentsContainer.innerHTML = "";
+        do {
+
+            let url =
+                "https://classroom.googleapis.com/v1/courses" +
+                "?courseStates=ACTIVE&pageSize=100";
+
+            if (nextPageToken) {
+                url += "&pageToken=" +
+                    encodeURIComponent(nextPageToken);
+            }
+
+            const data = await classroomRequest(url);
+
+            courses = courses.concat(data.courses || []);
+
+            nextPageToken = data.nextPageToken || null;
+
+        } while (nextPageToken);
+
+
+        coursesContainer.replaceChildren();
+        assignmentsContainer.replaceChildren();
 
         if (courses.length === 0) {
+
             coursesContainer.textContent =
                 "No active Google Classroom courses found.";
 
             assignmentsContainer.textContent =
                 "No assignments available.";
 
+            if (status) {
+                status.textContent =
+                    "Connected, but no active courses were found.";
+            }
+
             return;
         }
+
+
+        let totalAssignments = 0;
+
+        // Display courses and load their assignments.
 
         for (const course of courses) {
 
@@ -2241,89 +2343,197 @@ async function loadClassroomCourses() {
             courseCard.className = "insight-item";
 
             const courseName = document.createElement("strong");
-            courseName.textContent = course.name || "Untitled course";
+            courseName.textContent =
+                course.name || "Untitled course";
 
             const courseSection = document.createElement("small");
-            courseSection.textContent = course.section || "Google Classroom course";
+            courseSection.textContent =
+                course.section || "Google Classroom course";
 
             courseCard.append(courseName, courseSection);
+
             coursesContainer.appendChild(courseCard);
 
-            await loadCourseAssignments(course, assignmentsContainer);
+
+            const assignmentCount =
+                await loadCourseAssignments(
+                    course,
+                    assignmentsContainer
+                );
+
+            totalAssignments += assignmentCount;
         }
+
+
+        if (totalAssignments === 0) {
+            assignmentsContainer.textContent =
+                "No assignments found in your active courses.";
+        }
+
+        if (status) {
+            status.textContent =
+                "Classroom connected successfully! " +
+                courses.length + " courses and " +
+                totalAssignments + " assignments loaded.";
+        }
+
+        console.log("CLASSROOM COURSES:", courses);
+        console.log("TOTAL ASSIGNMENTS:", totalAssignments);
 
     } catch (error) {
 
         console.error("Classroom loading error:", error);
 
-        coursesContainer.textContent = "Could not load courses.";
-        assignmentsContainer.textContent = error.message;
+        coursesContainer.textContent =
+            "Could not load courses: " + error.message;
+
+        assignmentsContainer.textContent =
+            "Unable to load assignments.";
+
+        if (status) {
+            status.textContent =
+                "Classroom error: " + error.message;
+        }
     }
 }
 
 
-/* LOAD ASSIGNMENTS FOR EACH COURSE */
+/* =========================================
+   6. LOAD ASSIGNMENTS FOR EACH COURSE
+========================================= */
 
 async function loadCourseAssignments(course, container) {
-   console.log("LOADING COURSEWORK FOR:", course.name);
 
-    
-/* LOAD ASSIGNMENTS WITH SUBMISSION STATUS */
-
-async function loadCourseAssignments(course, container) {
+    let assignmentCount = 0;
 
     try {
 
-        const url =
-            `https://classroom.googleapis.com/v1/courses/${encodeURIComponent(course.id)}/courseWork`;
+        let assignments = [];
+        let nextPageToken = null;
 
-        const data = await classroomRequest(url);
-       console.log("COURSEWORK DATA:", data);
-console.log("ASSIGNMENTS:", data.courseWork);
-        const assignments = data.courseWork || [];
+        // Fetch all coursework for this course.
+
+        do {
+
+            let url =
+                "https://classroom.googleapis.com/v1/courses/" +
+                encodeURIComponent(course.id) +
+                "/courseWork?pageSize=100";
+
+            if (nextPageToken) {
+                url += "&pageToken=" +
+                    encodeURIComponent(nextPageToken);
+            }
+
+            const data = await classroomRequest(url);
+
+            assignments = assignments.concat(
+                data.courseWork || []
+            );
+
+            nextPageToken = data.nextPageToken || null;
+
+        } while (nextPageToken);
+
+
+        console.log(
+            "COURSEWORK FOR " + course.name + ":",
+            assignments
+        );
+
 
         if (assignments.length === 0) {
-            return;
+            return 0;
         }
+
+
+        // Create a heading for each course.
+
+        const courseHeading = document.createElement("h3");
+        courseHeading.textContent = course.name;
+
+        container.appendChild(courseHeading);
+
 
         for (const assignment of assignments) {
 
             const card = document.createElement("div");
             card.className = "insight-item";
 
-            // Assignment title
+
+            // ASSIGNMENT TITLE
+
             const title = document.createElement("strong");
-            title.textContent = assignment.title || "Untitled assignment";
 
-            // Course name
+            title.textContent =
+                assignment.title || "Untitled assignment";
+
+
+            // COURSE NAME
+
             const courseName = document.createElement("small");
-            courseName.textContent = course.name;
 
-            // Due date
+            courseName.textContent =
+                "Course: " + course.name;
+
+
+            // DUE DATE
+
             const dueDate = document.createElement("small");
 
             if (assignment.dueDate) {
+
                 const date = assignment.dueDate;
 
+                const formattedDate = new Date(
+                    date.year,
+                    date.month - 1,
+                    date.day,
+                    date.hours || 0,
+                    date.minutes || 0
+                );
+
                 dueDate.textContent =
-                    `Due: ${date.day}/${date.month}/${date.year}`;
+                    "Due: " +
+                    formattedDate.toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric"
+                    });
+
             } else {
+
                 dueDate.textContent = "No due date";
             }
 
-            // Fetch student's submission
+
+            // SUBMISSION STATUS
+
             const status = document.createElement("small");
+
+            status.textContent = "Checking submission status...";
+
+
+            // GRADE
+
+            let gradeElement = null;
+
 
             try {
 
                 const submissionUrl =
-                    `https://classroom.googleapis.com/v1/courses/${encodeURIComponent(course.id)}/courseWork/${encodeURIComponent(assignment.id)}/studentSubmissions?userId=me`;
+                    "https://classroom.googleapis.com/v1/courses/" +
+                    encodeURIComponent(course.id) +
+                    "/courseWork/" +
+                    encodeURIComponent(assignment.id) +
+                    "/studentSubmissions?userId=me&pageSize=100";
 
                 const submissionData =
                     await classroomRequest(submissionUrl);
 
                 const submission =
                     submissionData.studentSubmissions?.[0];
+
 
                 const submissionStates = {
                     NEW: "Not submitted",
@@ -2333,20 +2543,31 @@ console.log("ASSIGNMENTS:", data.courseWork);
                     RECLAIMED_BY_STUDENT: "Unsubmitted"
                 };
 
-                status.textContent = submission
-                    ? "Status: " +
-                      (submissionStates[submission.state] || submission.state)
-                    : "Status unavailable";
 
-                // Display grade if available
-                if (submission?.assignedGrade !== undefined) {
+                if (submission) {
 
-                    const grade = document.createElement("small");
+                    status.textContent =
+                        "Status: " +
+                        (
+                            submissionStates[submission.state] ||
+                            submission.state
+                        );
 
-                    grade.textContent =
-                        `Grade: ${submission.assignedGrade}`;
+                    if (
+                        submission.assignedGrade !== undefined &&
+                        submission.assignedGrade !== null
+                    ) {
 
-                    card.appendChild(grade);
+                        gradeElement = document.createElement("small");
+
+                        gradeElement.textContent =
+                            "Grade: " + submission.assignedGrade;
+                    }
+
+                } else {
+
+                    status.textContent =
+                        "Submission status unavailable.";
                 }
 
             } catch (submissionError) {
@@ -2356,29 +2577,56 @@ console.log("ASSIGNMENTS:", data.courseWork);
                     submissionError
                 );
 
-                status.textContent = "Status unavailable";
+                status.textContent =
+                    "Submission status unavailable.";
             }
 
-            card.append(title, courseName, dueDate, status);
+
+            // APPEND ASSIGNMENT DETAILS
+
+            card.append(
+                title,
+                courseName,
+                dueDate,
+                status
+            );
+
+            if (gradeElement) {
+                card.appendChild(gradeElement);
+            }
 
             container.appendChild(card);
+
+            assignmentCount++;
         }
 
     } catch (error) {
 
         console.error(
-            `Could not load assignments for ${course.name}:`,
+            "Could not load assignments for " + course.name + ":",
             error
         );
+
+        const errorMessage = document.createElement("p");
+
+        errorMessage.textContent =
+            course.name + ": Unable to load assignments. " +
+            error.message;
+
+        container.appendChild(errorMessage);
     }
+
+    return assignmentCount;
 }
 
-}
 
+/* =========================================
+   7. INITIALIZE CLASSROOM WHEN PAGE LOADS
+========================================= */
 
-/* INITIALIZE WHEN PAGE LOADS */
+window.addEventListener("load", function () {
 
-window.addEventListener("load", () => {
     initializeClassroom();
+
 });
 
