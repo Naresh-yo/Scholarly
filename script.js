@@ -2276,6 +2276,8 @@ async function loadCourseAssignments(course, container) {
             `https://classroom.googleapis.com/v1/courses/${encodeURIComponent(course.id)}/courseWork`;
 
         const data = await classroomRequest(url);
+       console.log("COURSEWORK DATA:", data);
+console.log("ASSIGNMENTS:", data.courseWork);
         const assignments = data.courseWork || [];
 
         if (assignments.length === 0) {
