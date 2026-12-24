@@ -263,7 +263,7 @@ button {
     min-width: 255px;
     background: var(--sidebar);
     color: white;
-    padding: 29px 17px 18px;
+    padding: 20px 17px 18px;
     display: flex;
     flex-direction: column;
 }
@@ -426,14 +426,16 @@ button {
     padding: 0 34px 40px;
 }
 
+
 .topbar {
-    height: 95px;
+    height: 75px;
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 31px;
+    margin-bottom: 22px;
 }
+
 
 .topbar small {
     color: var(--muted);
