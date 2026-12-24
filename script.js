@@ -2265,6 +2265,11 @@ async function loadClassroomCourses() {
 
 async function loadCourseAssignments(course, container) {
 
+    
+/* LOAD ASSIGNMENTS WITH SUBMISSION STATUS */
+
+async function loadCourseAssignments(course, container) {
+
     try {
 
         const url =
@@ -2282,25 +2287,79 @@ async function loadCourseAssignments(course, container) {
             const card = document.createElement("div");
             card.className = "insight-item";
 
+            // Assignment title
             const title = document.createElement("strong");
             title.textContent = assignment.title || "Untitled assignment";
 
+            // Course name
             const courseName = document.createElement("small");
             courseName.textContent = course.name;
 
+            // Due date
             const dueDate = document.createElement("small");
 
             if (assignment.dueDate) {
                 const date = assignment.dueDate;
+
                 dueDate.textContent =
                     `Due: ${date.day}/${date.month}/${date.year}`;
             } else {
                 dueDate.textContent = "No due date";
             }
 
-            card.append(title, courseName, dueDate);
+            // Fetch student's submission
+            const status = document.createElement("small");
+
+            try {
+
+                const submissionUrl =
+                    `https://classroom.googleapis.com/v1/courses/${encodeURIComponent(course.id)}/courseWork/${encodeURIComponent(assignment.id)}/studentSubmissions?userId=me`;
+
+                const submissionData =
+                    await classroomRequest(submissionUrl);
+
+                const submission =
+                    submissionData.studentSubmissions?.[0];
+
+                const submissionStates = {
+                    NEW: "Not submitted",
+                    CREATED: "Assigned",
+                    TURNED_IN: "Turned in",
+                    RETURNED: "Returned by teacher",
+                    RECLAIMED_BY_STUDENT: "Unsubmitted"
+                };
+
+                status.textContent = submission
+                    ? "Status: " +
+                      (submissionStates[submission.state] || submission.state)
+                    : "Status unavailable";
+
+                // Display grade if available
+                if (submission?.assignedGrade !== undefined) {
+
+                    const grade = document.createElement("small");
+
+                    grade.textContent =
+                        `Grade: ${submission.assignedGrade}`;
+
+                    card.appendChild(grade);
+                }
+
+            } catch (submissionError) {
+
+                console.error(
+                    "Submission status error:",
+                    submissionError
+                );
+
+                status.textContent = "Status unavailable";
+            }
+
+            card.append(title, courseName, dueDate, status);
+
             container.appendChild(card);
         }
+
     } catch (error) {
 
         console.error(
@@ -2308,6 +2367,8 @@ async function loadCourseAssignments(course, container) {
             error
         );
     }
+}
+
 }
 
 
