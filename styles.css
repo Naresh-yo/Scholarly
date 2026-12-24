@@ -1177,3 +1177,148 @@ button {
         font-size: 14px;
     }
 }
+
+/* =========================================
+   ASSIGNMENTS - SCHOLARLY DESIGN
+========================================= */
+
+.assignment-stats {
+    margin-top: 20px;
+}
+
+.assignment-total {
+    border-top: 4px solid #7968f0;
+}
+
+.assignment-pending {
+    border-top: 4px solid #e6a23c;
+}
+
+.assignment-submitted {
+    border-top: 4px solid #2eae75;
+}
+
+.assignment-overdue {
+    border-top: 4px solid #e35d66;
+}
+
+.assignment-total .stat-icon {
+    background: #f0edff;
+    color: #7968f0;
+}
+
+.assignment-pending .stat-icon {
+    background: #fff3df;
+    color: #d48b20;
+}
+
+.assignment-submitted .stat-icon {
+    background: #e6f8ee;
+    color: #26965f;
+}
+
+.assignment-overdue .stat-icon {
+    background: #ffebeb;
+    color: #d84d58;
+}
+
+.semester-filter-panel {
+    margin: 20px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    background: linear-gradient(120deg, #ffffff, #f7f5ff);
+}
+
+.semester-filter-panel h3 {
+    margin: 8px 0 5px;
+}
+
+.semester-filter-panel select {
+    min-width: 190px;
+    padding: 12px 15px;
+    border: 1px solid #ded9fa;
+    background: white;
+    border-radius: 10px;
+    color: #5145a5;
+    font-weight: 650;
+    outline: none;
+    cursor: pointer;
+}
+
+.semester-filter-panel select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(121,104,240,.12);
+}
+
+.assignment-list-panel {
+    margin-top: 20px;
+}
+
+#classroomAssignments {
+    margin-top: 20px;
+}
+
+#classroomAssignments .insight-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 18px;
+    margin: 12px 0;
+    border: 1px solid #ececf3;
+    border-left: 4px solid #7968f0;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 3px 12px rgba(35,30,80,.035);
+    transition: .2s ease;
+}
+
+#classroomAssignments .insight-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(35,30,80,.07);
+}
+
+#classroomAssignments .insight-item strong {
+    font-size: 14px;
+    color: #292641;
+}
+
+#classroomAssignments .insight-item small {
+    color: #858398;
+    font-size: 12px;
+}
+
+#classroomAssignments .assignment-status--turned-in {
+    background: #e6f8ee;
+    color: #218653;
+}
+
+#classroomAssignments .assignment-status--assigned {
+    background: #fff3df;
+    color: #b77916;
+}
+
+#classroomAssignments .assignment-status--overdue {
+    background: #ffebeb;
+    color: #c33e3e;
+}
+
+#classroomAssignments .assignment-status--returned {
+    background: #e9f2ff;
+    color: #3474c5;
+}
+
+@media(max-width: 600px) {
+    .semester-filter-panel {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .semester-filter-panel select {
+        width: 100%;
+    }
+}
+
