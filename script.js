@@ -2259,6 +2259,109 @@ async function classroomRequest(url) {
     return data;
 }
 
+async function loadCourseAssignments(course, container) {
+
+    try {
+        console.log("Loading coursework for:", course.name);
+
+        const url =
+            `https://classroom.googleapis.com/v1/courses/${encodeURIComponent(course.id)}/courseWork`;
+
+        const data = await classroomRequest(url);
+
+        const assignments = data.courseWork || [];
+
+        console.log("Assignments found:", assignments.length, assignments);
+
+        if (assignments.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "insight-item";
+            empty.textContent = `No assignments found in ${course.name}.`;
+            container.appendChild(empty);
+            return 0;
+        }
+
+        for (const assignment of assignments) {
+
+            const card = document.createElement("div");
+            card.className = "insight-item";
+
+            const title = document.createElement("strong");
+            title.textContent = assignment.title || "Untitled assignment";
+
+            const courseName = document.createElement("small");
+            courseName.textContent = course.name;
+
+            const dueDate = document.createElement("small");
+
+            if (assignment.dueDate) {
+                const date = assignment.dueDate;
+                dueDate.textContent =
+                    `Due: ${date.day}/${date.month}/${date.year}`;
+            } else {
+                dueDate.textContent = "No due date";
+            }
+
+            const status = document.createElement("small");
+
+            let submissionState = "UNKNOWN";
+
+            try {
+                const submissionUrl =
+                    `https://classroom.googleapis.com/v1/courses/${encodeURIComponent(course.id)}/courseWork/${encodeURIComponent(assignment.id)}/studentSubmissions?userId=me`;
+
+                const submissionData =
+                    await classroomRequest(submissionUrl);
+
+                const submission =
+                    submissionData.studentSubmissions?.[0];
+
+                const states = {
+                    NEW: "Not submitted",
+                    CREATED: "Assigned",
+                    TURNED_IN: "Turned in",
+                    RETURNED: "Returned by teacher",
+                    RECLAIMED_BY_STUDENT: "Unsubmitted"
+                };
+
+                submissionState = submission?.state || "UNKNOWN";
+
+                status.textContent = submission
+                    ? "Status: " + (states[submissionState] || submissionState)
+                    : "Status unavailable";
+
+                if (submission?.assignedGrade !== undefined) {
+                    const grade = document.createElement("small");
+                    grade.textContent = "Grade: " + submission.assignedGrade;
+                    card.appendChild(grade);
+                }
+
+            } catch (error) {
+                console.error("Submission error:", error);
+                status.textContent = "Status unavailable";
+            }
+
+            card.append(title, courseName, dueDate, status);
+            container.appendChild(card);
+        }
+
+        return assignments.length;
+
+    } catch (error) {
+        console.error("Assignment loading error:", course.name, error);
+
+        const errorItem = document.createElement("div");
+        errorItem.className = "insight-item";
+        errorItem.textContent =
+            `Unable to load assignments for ${course.name}: ${error.message}`;
+
+        container.appendChild(errorItem);
+
+        return 0;
+    }
+}
+
+
 
 /* =========================================
    5. LOAD ALL ACTIVE COURSES
