@@ -2098,3 +2098,222 @@ document.getElementById("currentDate").textContent =
 ========================================= */
 
 console.log("Scholarly initialized successfully!");
+
+
+/* =========================================
+   SCHOLARLY - GOOGLE CLASSROOM INTEGRATION
+========================================= */
+
+const CLASSROOM_CLIENT_ID =
+    "654910239152-5lfaer46us9k227itorve7autb42srd2.apps.googleusercontent.com";
+
+const CLASSROOM_SCOPES = [
+    "https://www.googleapis.com/auth/classroom.courses.readonly",
+    "https://www.googleapis.com/auth/classroom.coursework.me.readonly"
+].join(" ");
+
+let classroomToken = null;
+let classroomTokenClient = null;
+
+
+/* INITIALIZE GOOGLE CLASSROOM */
+
+function initializeClassroom() {
+
+    if (!window.google?.accounts?.oauth2) {
+        document.getElementById("classroomStatus").textContent =
+            "Google services are still loading. Please refresh the page.";
+        return;
+    }
+
+    classroomTokenClient =
+        google.accounts.oauth2.initTokenClient({
+            client_id: CLASSROOM_CLIENT_ID,
+            scope: CLASSROOM_SCOPES,
+
+            callback: async (response) => {
+
+                if (response.error) {
+                    document.getElementById("classroomStatus").textContent =
+                        "Connection failed: " + response.error;
+                    return;
+                }
+
+                classroomToken = response.access_token;
+
+                document.getElementById("classroomStatus").textContent =
+                    "Google Classroom connected successfully!";
+
+                document.getElementById("connectClassroom").hidden = true;
+                document.getElementById("refreshClassroom").hidden = false;
+
+                await loadClassroomCourses();
+            }
+        });
+}
+
+
+/* CONNECT CLASSROOM ACCOUNT */
+
+document.getElementById("connectClassroom")
+    .addEventListener("click", () => {
+
+        if (!classroomTokenClient) {
+            initializeClassroom();
+        }
+
+        if (classroomTokenClient) {
+            classroomTokenClient.requestAccessToken({
+                prompt: "consent"
+            });
+        }
+    });
+
+
+/* REFRESH ASSIGNMENTS */
+
+document.getElementById("refreshClassroom")
+    .addEventListener("click", async () => {
+
+        if (classroomToken) {
+            await loadClassroomCourses();
+        }
+    });
+
+
+/* GOOGLE CLASSROOM API REQUEST */
+
+async function classroomRequest(url) {
+
+    const response = await fetch(url, {
+        headers: {
+            Authorization: `Bearer ${classroomToken}`
+        }
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error?.message || "Classroom API error");
+    }
+
+    return await response.json();
+}
+
+
+/* LOAD CLASSROOM COURSES */
+
+async function loadClassroomCourses() {
+
+    const coursesContainer =
+        document.getElementById("classroomCourses");
+
+    const assignmentsContainer =
+        document.getElementById("classroomAssignments");
+
+    coursesContainer.textContent = "Loading your courses...";
+    assignmentsContainer.textContent = "Loading assignments...";
+
+    try {
+
+        const data = await classroomRequest(
+            "https://classroom.googleapis.com/v1/courses?courseStates=ACTIVE"
+        );
+
+        const courses = data.courses || [];
+
+        coursesContainer.innerHTML = "";
+        assignmentsContainer.innerHTML = "";
+
+        if (courses.length === 0) {
+            coursesContainer.textContent =
+                "No active Google Classroom courses found.";
+
+            assignmentsContainer.textContent =
+                "No assignments available.";
+
+            return;
+        }
+
+        for (const course of courses) {
+
+            const courseCard = document.createElement("div");
+            courseCard.className = "insight-item";
+
+            const courseName = document.createElement("strong");
+            courseName.textContent = course.name || "Untitled course";
+
+            const courseSection = document.createElement("small");
+            courseSection.textContent = course.section || "Google Classroom course";
+
+            courseCard.append(courseName, courseSection);
+            coursesContainer.appendChild(courseCard);
+
+            await loadCourseAssignments(course, assignmentsContainer);
+        }
+
+    } catch (error) {
+
+        console.error("Classroom loading error:", error);
+
+        coursesContainer.textContent = "Could not load courses.";
+        assignmentsContainer.textContent = error.message;
+    }
+}
+
+
+/* LOAD ASSIGNMENTS FOR EACH COURSE */
+
+async function loadCourseAssignments(course, container) {
+
+    try {
+
+        const url =
+            `https://classroom.googleapis.com/v1/courses/${encodeURIComponent(course.id)}/courseWork`;
+
+        const data = await classroomRequest(url);
+        const assignments = data.courseWork || [];
+
+        if (assignments.length === 0) {
+            return;
+        }
+
+        for (const assignment of assignments) {
+
+            const card = document.createElement("div");
+            card.className = "insight-item";
+
+            const title = document.createElement("strong");
+            title.textContent = assignment.title || "Untitled assignment";
+
+            const courseName = document.createElement("small");
+            courseName.textContent = course.name;
+
+            const dueDate = document.createElement("small");
+
+            if (assignment.dueDate) {
+                const date = assignment.dueDate;
+                dueDate.textContent =
+                    `Due: ${date.day}/${date.month}/${date.year}`;
+            } else {
+                dueDate.textContent = "No due date";
+            }
+
+            card.append(title, courseName, dueDate);
+            container.appendChild(card);
+        }
+    } catch (error) {
+
+        console.error(
+            `Could not load assignments for ${course.name}:`,
+            error
+        );
+    }
+}
+
+
+/* INITIALIZE WHEN PAGE LOADS */
+
+window.addEventListener("load", () => {
+    initializeClassroom();
+});
+
