@@ -1062,3 +1062,13 @@ button {
         padding-right: 5px;
     }
 }
+/* SCHOLARLY OFFICIAL LOGO */
+
+.scholarly-logo {
+    display: block;
+    width: 230px;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto 20px;
+    object-fit: contain;
+}
