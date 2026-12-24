@@ -1066,9 +1066,9 @@ button {
 
 .scholarly-logo {
     display: block;
-    width: 230px;
+    width: 150px;
     max-width: 100%;
     height: auto;
-    margin: 0 auto 20px;
+    margin: 0 auto 5px;
     object-fit: contain;
 }
