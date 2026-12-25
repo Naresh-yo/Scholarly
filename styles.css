@@ -1753,3 +1753,26 @@ button {
         padding: 12px 16px;
     }
 }
+/* FINAL STUDY LOCK ALIGNMENT FIX */
+
+#focusPage.focus-fullscreen .matrix-timer {
+    width: 320px !important;
+    height: 320px !important;
+    max-width: 85vw !important;
+    max-height: 85vw !important;
+    margin: 0 auto 25px !important;
+}
+
+#focusPage.focus-fullscreen #focusTimerDisplay {
+    font-size: 76px !important;
+    line-height: 1.1 !important;
+}
+
+#focusPage.focus-fullscreen .timer-content {
+    position: absolute !important;
+    inset: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-direction: column !important;
+}
