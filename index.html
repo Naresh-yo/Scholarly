@@ -653,6 +653,65 @@
 </section>
 
 
+<!-- STUDY LOCK / FOCUS MODE -->
+<section class="page-content" id="focusPage" hidden>
+
+    <div class="welcome-section">
+        <div>
+            <span class="eyebrow">STUDENT WELLNESS</span>
+            <h1>Study Lock 🔒</h1>
+            <p>Stay focused, manage your time and build better study habits.</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>What are you studying today?</h3>
+
+        <input
+            type="text"
+            id="focusSubject"
+            placeholder="Enter subject or study goal"
+        >
+
+        <label for="focusDuration">Choose your study duration</label>
+
+        <select id="focusDuration">
+            <option value="25">25 minutes</option>
+            <option value="45">45 minutes</option>
+            <option value="60">60 minutes</option>
+            <option value="90">90 minutes</option>
+        </select>
+
+        <div class="focus-timer">
+            <h1 id="focusTimerDisplay">25:00</h1>
+            <p id="focusStatus">Ready to focus?</p>
+        </div>
+
+        <div class="calculator-actions">
+            <button type="button" id="startFocus" class="primary-button">
+                Start Studying
+            </button>
+
+            <button type="button" id="endFocus" class="secondary-button" disabled>
+                End Session
+            </button>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card purple-card">
+            <p>Completed Sessions</p>
+            <h2 id="focusSessions">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Focus Time</p>
+            <h2 id="focusTotalTime">0 min</h2>
+        </div>
+    </div>
+
+</section>
+
 
 <!-- PLACEHOLDER PAGES -->
 
