@@ -2428,6 +2428,7 @@ async function loadClassroomCourses() {
 
     coursesContainer.replaceChildren();
     assignmentsContainer.replaceChildren();
+   window.scholarlyAssignments = [];
 
     coursesContainer.textContent = "Loading your courses...";
     assignmentsContainer.textContent = "Loading assignments...";
@@ -2515,6 +2516,17 @@ async function loadClassroomCourses() {
             assignmentsContainer.textContent =
                 "No assignments found in your active courses.";
         }
+       console.log(
+    "SAVED ASSIGNMENTS:",
+    window.scholarlyAssignments
+);
+
+console.log(
+    "ASSIGNMENT COUNT:",
+    window.scholarlyAssignments.length
+);
+
+updateAssignmentStatistics();
 
         if (status) {
             status.textContent =
