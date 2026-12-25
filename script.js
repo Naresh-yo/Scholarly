@@ -2814,6 +2814,11 @@ window.addEventListener("load", function () {
     startButton.addEventListener("click", startTimer);
     pauseButton.addEventListener("click", pauseTimer);
     endButton.addEventListener("click", endSession);
+   document.getElementById("exitFocus")
+    .addEventListener("click", function () {
+        document.getElementById("focusPage")
+            .classList.remove("focus-fullscreen");
+    });
 
     durationSelect.addEventListener("change", function () {
         if (isRunning) return;
