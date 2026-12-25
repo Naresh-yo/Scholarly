@@ -654,63 +654,97 @@
 
 
 <!-- STUDY LOCK / FOCUS MODE -->
+
+<!-- STUDY LOCK / FOCUS MODE -->
 <section class="page-content" id="focusPage" hidden>
 
     <div class="welcome-section">
         <div>
             <span class="eyebrow">STUDENT WELLNESS</span>
-            <h1>Study Lock 🔒</h1>
-            <p>Stay focused, manage your time and build better study habits.</p>
+            <h1>Study Lock</h1>
+            <p>Take a break from distractions. Focus on what matters.</p>
         </div>
     </div>
 
-    <div class="panel">
-        <h3>What are you studying today?</h3>
+    <div class="focus-container">
 
-        <input
-            type="text"
-            id="focusSubject"
-            placeholder="Enter subject or study goal"
-        >
+        <div class="focus-timer-card">
 
-        <label for="focusDuration">Choose your study duration</label>
+            <span class="focus-label">FOCUS SESSION</span>
 
-        <select id="focusDuration">
-            <option value="25">25 minutes</option>
-            <option value="45">45 minutes</option>
-            <option value="60">60 minutes</option>
-            <option value="90">90 minutes</option>
-        </select>
+            <div class="matrix-timer">
 
-        <div class="focus-timer">
-            <h1 id="focusTimerDisplay">25:00</h1>
-            <p id="focusStatus">Ready to focus?</p>
+                <svg class="timer-ring" viewBox="0 0 260 260">
+                    <circle
+                        class="timer-ring-bg"
+                        cx="130"
+                        cy="130"
+                        r="115"
+                    ></circle>
+
+                    <circle
+                        class="timer-ring-progress"
+                        id="focusProgressRing"
+                        cx="130"
+                        cy="130"
+                        r="115"
+                    ></circle>
+                </svg>
+
+                <div class="timer-content">
+                    <span id="focusTimerDisplay">25:00</span>
+                    <small id="focusStatus">READY TO FOCUS</small>
+                </div>
+
+            </div>
+
+            <div class="focus-duration">
+                <label for="focusDuration">Choose duration</label>
+
+                <select id="focusDuration">
+                    <option value="25">25 minutes</option>
+                    <option value="45">45 minutes</option>
+                    <option value="60">60 minutes</option>
+                    <option value="90">90 minutes</option>
+                </select>
+            </div>
+
+            <div class="focus-controls">
+
+                <button type="button" id="startFocus">
+                    Start Focus
+                </button>
+
+                <button type="button" id="pauseFocus" disabled>
+                    Pause
+                </button>
+
+                <button type="button" id="endFocus" disabled>
+                    End Session
+                </button>
+
+            </div>
+
         </div>
 
-        <div class="calculator-actions">
-            <button type="button" id="startFocus" class="primary-button">
-                Start Studying
-            </button>
+        <div class="focus-stats">
 
-            <button type="button" id="endFocus" class="secondary-button" disabled>
-                End Session
-            </button>
-        </div>
-    </div>
+            <div class="stat-card">
+                <p>Completed Sessions</p>
+                <h2 id="focusSessions">0</h2>
+            </div>
 
-    <div class="stats-grid">
-        <div class="stat-card purple-card">
-            <p>Completed Sessions</p>
-            <h2 id="focusSessions">0</h2>
+            <div class="stat-card">
+                <p>Total Focus Time</p>
+                <h2 id="focusTotalTime">0 min</h2>
+            </div>
+
         </div>
 
-        <div class="stat-card">
-            <p>Total Focus Time</p>
-            <h2 id="focusTotalTime">0 min</h2>
-        </div>
     </div>
 
 </section>
+
 
 
 <!-- PLACEHOLDER PAGES -->
