@@ -1617,3 +1617,69 @@ button {
         padding: 25px 12px;
     }
 }
+/* =================================
+   SCHOLARLY - DISTRACTION FREE MODE
+================================= */
+
+#focusPage.focus-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+
+    background: #0b1220;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    overflow-y: auto;
+    padding: 30px;
+}
+
+#focusPage.focus-fullscreen .welcome-section,
+#focusPage.focus-fullscreen .focus-stats {
+    display: none;
+}
+
+#focusPage.focus-fullscreen .focus-container {
+    width: 100%;
+    max-width: 650px;
+    display: flex;
+    justify-content: center;
+}
+
+#focusPage.focus-fullscreen .focus-timer-card {
+    width: 100%;
+    max-width: 600px;
+    background: transparent;
+    box-shadow: none;
+    border: none;
+}
+
+#focusPage.focus-fullscreen #focusTimerDisplay {
+    font-size: clamp(65px, 12vw, 110px);
+}
+
+#focusPage.focus-fullscreen #exitFocus {
+    display: block;
+    margin: 20px auto 0;
+}
+
+#exitFocus {
+    display: none;
+}
+
+#focusPage.focus-fullscreen .focus-label {
+    color: #8ebaff;
+}
+
+@media (max-width: 600px) {
+    #focusPage.focus-fullscreen {
+        padding: 15px;
+    }
+}
