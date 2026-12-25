@@ -2642,4 +2642,192 @@ window.addEventListener("load", function () {
    SCHOLARLY - STUDY LOCK TIMER
 ========================================= */
 
+(function () {
+
+    const timerDisplay = document.getElementById("focusTimerDisplay");
+    const statusDisplay = document.getElementById("focusStatus");
+    const durationSelect = document.getElementById("focusDuration");
+    const progressRing = document.getElementById("focusProgressRing");
+
+    const startButton = document.getElementById("startFocus");
+    const pauseButton = document.getElementById("pauseFocus");
+    const endButton = document.getElementById("endFocus");
+
+    const sessionsDisplay = document.getElementById("focusSessions");
+    const totalTimeDisplay = document.getElementById("focusTotalTime");
+
+    if (
+        !timerDisplay || !statusDisplay || !durationSelect ||
+        !progressRing || !startButton || !pauseButton ||
+        !endButton || !sessionsDisplay || !totalTimeDisplay
+    ) {
+        console.log("Study Lock elements not found. Timer not initialized.");
+        return;
+    }
+
+    const STORAGE_KEY = "scholarlyFocusStats";
+    const CIRCUMFERENCE = 722.57;
+
+    let remainingSeconds = Number(durationSelect.value) * 60;
+    let timerInterval = null;
+    let isRunning = false;
+    let endTime = null;
+
+    let stats = {
+        sessions: 0,
+        totalMinutes: 0
+    };
+
+    try {
+        const savedStats = JSON.parse(
+            localStorage.getItem(STORAGE_KEY)
+        );
+
+        if (savedStats) {
+            stats.sessions = Number(savedStats.sessions) || 0;
+            stats.totalMinutes = Number(savedStats.totalMinutes) || 0;
+        }
+    } catch (error) {
+        console.error("Could not load Study Lock statistics:", error);
+    }
+
+    progressRing.style.strokeDasharray = CIRCUMFERENCE;
+
+    function updateStats() {
+        sessionsDisplay.textContent = stats.sessions;
+        totalTimeDisplay.textContent = stats.totalMinutes + " min";
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+    }
+
+    function updateDisplay() {
+        const minutes = Math.floor(remainingSeconds / 60);
+        const seconds = remainingSeconds % 60;
+
+        timerDisplay.textContent =
+            String(minutes).padStart(2, "0") + ":" +
+            String(seconds).padStart(2, "0");
+
+        const totalSeconds = Number(durationSelect.value) * 60;
+        const progress = totalSeconds > 0
+            ? remainingSeconds / totalSeconds
+            : 1;
+
+        progressRing.style.strokeDashoffset =
+            CIRCUMFERENCE * (1 - progress);
+    }
+
+    function stopTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        isRunning = false;
+        endTime = null;
+    }
+
+    function finishSession() {
+        stopTimer();
+
+        remainingSeconds = 0;
+        updateDisplay();
+
+        stats.sessions++;
+        stats.totalMinutes += Number(durationSelect.value);
+        updateStats();
+
+        statusDisplay.textContent = "SESSION COMPLETED!";
+
+        startButton.disabled = false;
+        pauseButton.disabled = true;
+        endButton.disabled = true;
+
+        durationSelect.disabled = false;
+    }
+
+    function tick() {
+        remainingSeconds = Math.max(
+            0,
+            Math.ceil((endTime - Date.now()) / 1000)
+        );
+
+        updateDisplay();
+
+        if (remainingSeconds <= 0) {
+            finishSession();
+        }
+    }
+
+    function startTimer() {
+        if (isRunning) return;
+
+        if (remainingSeconds <= 0) {
+            remainingSeconds = Number(durationSelect.value) * 60;
+        }
+
+        isRunning = true;
+        endTime = Date.now() + remainingSeconds * 1000;
+
+        statusDisplay.textContent = "FOCUSING...";
+        startButton.disabled = true;
+        pauseButton.disabled = false;
+        pauseButton.textContent = "Pause";
+        endButton.disabled = false;
+        durationSelect.disabled = true;
+
+        timerInterval = setInterval(tick, 250);
+        tick();
+    }
+
+    function pauseTimer() {
+        if (!isRunning) return;
+
+        remainingSeconds = Math.max(
+            0,
+            Math.ceil((endTime - Date.now()) / 1000)
+        );
+
+        stopTimer();
+        updateDisplay();
+
+        statusDisplay.textContent = "PAUSED";
+        startButton.disabled = false;
+        pauseButton.disabled = true;
+        endButton.disabled = false;
+        durationSelect.disabled = true;
+    }
+
+    function endSession() {
+        stopTimer();
+
+        remainingSeconds = Number(durationSelect.value) * 60;
+        updateDisplay();
+
+        statusDisplay.textContent = "SESSION ENDED";
+
+        startButton.disabled = false;
+        pauseButton.disabled = true;
+        endButton.disabled = true;
+        durationSelect.disabled = false;
+    }
+
+    startButton.addEventListener("click", startTimer);
+    pauseButton.addEventListener("click", pauseTimer);
+    endButton.addEventListener("click", endSession);
+
+    durationSelect.addEventListener("change", function () {
+        if (isRunning) return;
+
+        remainingSeconds = Number(durationSelect.value) * 60;
+        statusDisplay.textContent = "READY TO FOCUS";
+
+        updateDisplay();
+    });
+
+    updateStats();
+    updateDisplay();
+
+    console.log("Scholarly Study Lock initialized!");
+
+})();
+
+
 
