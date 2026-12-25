@@ -2766,6 +2766,10 @@ window.addEventListener("load", function () {
         isRunning = true;
        document.getElementById("focusPage")
     .classList.add("focus-fullscreen");
+       console.log(
+    "Fullscreen activated:",
+    document.getElementById("focusPage").className
+);
         endTime = Date.now() + remainingSeconds * 1000;
 
         statusDisplay.textContent = "FOCUSING...";
