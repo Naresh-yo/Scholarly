@@ -423,6 +423,7 @@ const calculatorPage = document.getElementById("calculatorPage");
 const gradeCalculatorPage = document.getElementById("gradeCalculatorPage");
 const analyticsPage = document.getElementById("analyticsPage");
 const placeholderPage = document.getElementById("placeholderPage");
+const focusPage = document.getElementById("focusPage");
 
 const pageNames = {
     dashboard: "Dashboard",
