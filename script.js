@@ -445,6 +445,7 @@ function openPage(page) {
     gradeCalculatorPage.hidden = page !== "calculator";
    
 analyticsPage.hidden = page !== "analytics";
+   focusPage.hidden = page !== "focus";
    document.getElementById("assignmentsPage").hidden = page !== "assignments";
 
 const isPlaceholder = ![
