@@ -1776,3 +1776,40 @@ button {
     justify-content: center !important;
     flex-direction: column !important;
 }
+/* =================================
+   STUDY LOCK - PREMIUM FINISH
+================================= */
+
+@keyframes focusBlueGlow {
+    0%, 100% {
+        filter: drop-shadow(0 0 8px rgba(50, 130, 255, 0.25));
+    }
+
+    50% {
+        filter: drop-shadow(0 0 24px rgba(50, 130, 255, 0.65));
+    }
+}
+
+#focusPage.focus-fullscreen .timer-ring-progress {
+    animation: focusBlueGlow 3s ease-in-out infinite;
+}
+
+#focusPage.focus-fullscreen .focus-timer-card {
+    animation: focusEntrance 0.6s ease both;
+}
+
+@keyframes focusEntrance {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+#focusPage.focus-fullscreen .focus-label {
+    letter-spacing: 4px;
+}
