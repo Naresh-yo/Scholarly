@@ -1811,3 +1811,12 @@ button {
     font-size: 16px;
     margin-top: 22px;
 }
+/* STUDY LOCK - HIDE FULLSCREEN SCROLLBAR */
+
+#focusPage.focus-fullscreen {
+    overflow: hidden !important;
+}
+
+#focusPage.focus-fullscreen::-webkit-scrollbar {
+    display: none;
+}
