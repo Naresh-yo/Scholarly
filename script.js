@@ -453,6 +453,8 @@ const isPlaceholder = ![
     "performance",
     "calculator",
     "analytics"
+    "Focus"
+    "Analytics"
 ].includes(page);
 
 placeholderPage.hidden = !isPlaceholder;
