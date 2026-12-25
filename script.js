@@ -444,17 +444,20 @@ function openPage(page) {
     calculatorPage.hidden = page !== "performance";
     gradeCalculatorPage.hidden = page !== "calculator";
    
+
 analyticsPage.hidden = page !== "analytics";
-   focusPage.hidden = page !== "focus";
-   document.getElementById("assignmentsPage").hidden = page !== "assignments";
+focusPage.hidden = page !== "focus";
+
+document.getElementById("assignmentsPage").hidden =
+    page !== "assignments";
 
 const isPlaceholder = ![
     "dashboard",
     "performance",
     "calculator",
-    "analytics"
-    "focus"
-    "analytics"
+    "analytics",
+    "focus",
+    "assignments"
 ].includes(page);
 
 placeholderPage.hidden = !isPlaceholder;
