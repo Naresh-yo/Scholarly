@@ -1456,3 +1456,164 @@ button {
 }
 
 
+
+/* =========================================
+   SCHOLARLY - BLUE MATRIX STUDY LOCK
+========================================= */
+
+.focus-container {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    margin-top: 25px;
+}
+
+.focus-timer-card {
+    background: #071426;
+    border: 1px solid rgba(40, 150, 255, 0.3);
+    border-radius: 22px;
+    padding: 35px 20px;
+    text-align: center;
+    color: #ffffff;
+    box-shadow: 0 10px 35px rgba(0, 80, 180, 0.12);
+}
+
+.focus-label {
+    color: #42baff;
+    letter-spacing: 4px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.matrix-timer {
+    width: 260px;
+    height: 260px;
+    margin: 30px auto;
+    position: relative;
+}
+
+.timer-ring {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    overflow: visible;
+}
+
+.timer-ring-bg,
+.timer-ring-progress {
+    fill: none;
+    stroke-width: 7;
+}
+
+.timer-ring-bg {
+    stroke: #183451;
+}
+
+.timer-ring-progress {
+    stroke: #18aaff;
+    stroke-linecap: round;
+    stroke-dasharray: 722.57;
+    stroke-dashoffset: 0;
+    filter: drop-shadow(0 0 7px #168dff);
+    transition: stroke-dashoffset 1s linear;
+}
+
+.timer-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+#focusTimerDisplay {
+    font-size: 48px;
+    font-weight: 700;
+    color: #65caff;
+    text-shadow: 0 0 15px rgba(24, 170, 255, 0.7);
+    font-variant-numeric: tabular-nums;
+}
+
+#focusStatus {
+    color: #8abde5;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.focus-duration {
+    max-width: 260px;
+    margin: 0 auto 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+}
+
+.focus-duration label {
+    color: #a9c9e8;
+    font-size: 13px;
+}
+
+.focus-duration select {
+    padding: 12px;
+    border-radius: 9px;
+    border: 1px solid #28527b;
+    background: #102943;
+    color: white;
+    outline: none;
+}
+
+.focus-controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.focus-controls button {
+    padding: 12px 22px;
+    border-radius: 9px;
+    border: 1px solid #168dff;
+    background: #087bd1;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.focus-controls button:hover:not(:disabled) {
+    background: #159eff;
+    box-shadow: 0 0 15px rgba(24, 170, 255, 0.4);
+}
+
+.focus-controls button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.focus-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+@media (max-width: 600px) {
+    .focus-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .matrix-timer {
+        width: 230px;
+        height: 230px;
+    }
+
+    #focusTimerDisplay {
+        font-size: 40px;
+    }
+
+    .focus-timer-card {
+        padding: 25px 12px;
+    }
+}
