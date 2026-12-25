@@ -2259,6 +2259,7 @@ async function classroomRequest(url) {
     return data;
 }
 
+
 async function loadCourseAssignments(course, container) {
 
     try {
@@ -2305,6 +2306,7 @@ async function loadCourseAssignments(course, container) {
             const status = document.createElement("small");
 
             let submissionState = "UNKNOWN";
+            let submission = null;
 
             try {
                 const submissionUrl =
@@ -2313,7 +2315,7 @@ async function loadCourseAssignments(course, container) {
                 const submissionData =
                     await classroomRequest(submissionUrl);
 
-                const submission =
+                submission =
                     submissionData.studentSubmissions?.[0];
 
                 const states = {
@@ -2341,8 +2343,48 @@ async function loadCourseAssignments(course, container) {
                 status.textContent = "Status unavailable";
             }
 
+            // Calculate overdue status
+            let isOverdue = false;
+
+            if (assignment.dueDate) {
+                const date = assignment.dueDate;
+
+                const due = new Date(
+                    date.year,
+                    date.month - 1,
+                    date.day,
+                    23, 59, 59
+                );
+
+                const submitted =
+                    submissionState === "TURNED_IN" ||
+                    submissionState === "RETURNED";
+
+                isOverdue =
+                    !submitted && new Date() > due;
+            }
+
+            // Save assignment for statistics
+            window.scholarlyAssignments =
+                window.scholarlyAssignments || [];
+
+            window.scholarlyAssignments.push({
+                id: assignment.id,
+                title: assignment.title || "Untitled assignment",
+                courseName: course.name,
+                state: submissionState,
+                isOverdue: isOverdue,
+                dueDate: assignment.dueDate || null,
+                assignedGrade: submission?.assignedGrade
+            });
+
             card.append(title, courseName, dueDate, status);
             container.appendChild(card);
+        }
+
+        // Update statistics
+        if (typeof updateAssignmentStatistics === "function") {
+            updateAssignmentStatistics();
         }
 
         return assignments.length;
@@ -2360,6 +2402,7 @@ async function loadCourseAssignments(course, container) {
         return 0;
     }
 }
+
 
 
 
