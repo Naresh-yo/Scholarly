@@ -1820,3 +1820,8 @@ button {
 #focusPage.focus-fullscreen::-webkit-scrollbar {
     display: none;
 }
+/* PERMANENT STUDY LOCK SCROLL FIX */
+
+#focusPage.focus-fullscreen {
+    overflow: hidden !important;
+}
