@@ -2634,3 +2634,237 @@ window.addEventListener("load", function () {
 
 });
 
+
+/* =========================================
+   SCHOLARLY - STUDY LOCK TIMER
+========================================= */
+
+(function () {
+
+    const timerDisplay = document.getElementById("focusTimerDisplay");
+    const status = document.getElementById("focusStatus");
+    const durationSelect = document.getElementById("focusDuration");
+    const progressRing = document.getElementById("focusProgressRing");
+
+    const startButton = document.getElementById("startFocus");
+    const pauseButton = document.getElementById("pauseFocus");
+    const endButton = document.getElementById("endFocus");
+
+    const sessionsDisplay = document.getElementById("focusSessions");
+    const totalTimeDisplay = document.getElementById("focusTotalTime");
+
+    // Stop if the Study Lock HTML is unavailable
+    if (!timerDisplay || !progressRing || !startButton) {
+        return;
+    }
+
+    const STORAGE_KEY = "scholarlyFocusStats";
+    const CIRCUMFERENCE = 2 * Math.PI * 115;
+
+    let timerInterval = null;
+    let endTime = null;
+    let remainingMilliseconds = 0;
+    let totalDuration = 0;
+    let isPaused = false;
+
+    // Load saved statistics
+    let focusStats = {
+        sessions: 0,
+        totalMinutes: 0
+    };
+
+    try {
+        const savedStats = JSON.parse(
+            localStorage.getItem(STORAGE_KEY)
+        );
+
+        if (savedStats) {
+            focusStats.sessions = savedStats.sessions || 0;
+            focusStats.totalMinutes = savedStats.totalMinutes || 0;
+        }
+    } catch (error) {
+        console.log("Could not load focus statistics.");
+    }
+
+    function saveStats() {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(focusStats)
+        );
+    }
+
+    function updateStats() {
+        sessionsDisplay.textContent = focusStats.sessions;
+        totalTimeDisplay.textContent =
+            focusStats.totalMinutes + " min";
+    }
+
+    function formatTime(milliseconds) {
+        const seconds = Math.ceil(milliseconds / 1000);
+
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+
+        return (
+            String(minutes).padStart(2, "0") +
+            ":" +
+            String(remainingSeconds).padStart(2, "0")
+        );
+    }
+
+    function updateTimer() {
+        remainingMilliseconds = Math.max(
+            0,
+            endTime - Date.now()
+        );
+
+        timerDisplay.textContent =
+            formatTime(remainingMilliseconds);
+
+        const progress =
+            1 - (remainingMilliseconds / totalDuration);
+
+        progressRing.style.strokeDasharray = CIRCUMFERENCE;
+
+        progressRing.style.strokeDashoffset =
+            CIRCUMFERENCE * progress;
+
+        if (remainingMilliseconds <= 0) {
+            completeSession();
+        }
+    }
+
+    function startTimer() {
+        totalDuration =
+            Number(durationSelect.value) * 60 * 1000;
+
+        remainingMilliseconds = totalDuration;
+
+        endTime = Date.now() + remainingMilliseconds;
+
+        isPaused = false;
+
+        durationSelect.disabled = true;
+
+        startButton.disabled = true;
+        pauseButton.disabled = false;
+        pauseButton.textContent = "Pause";
+        endButton.disabled = false;
+
+        status.textContent = "FOCUS IN PROGRESS";
+
+        updateTimer();
+
+        timerInterval = setInterval(updateTimer, 250);
+    }
+
+    function pauseTimer() {
+        if (!isPaused) {
+
+            remainingMilliseconds = Math.max(
+                0,
+                endTime - Date.now()
+            );
+
+            clearInterval(timerInterval);
+            timerInterval = null;
+
+            isPaused = true;
+
+            pauseButton.textContent = "Resume";
+            status.textContent = "SESSION PAUSED";
+
+            updateTimer();
+
+        } else {
+
+            endTime = Date.now() + remainingMilliseconds;
+
+            isPaused = false;
+
+            pauseButton.textContent = "Pause";
+            status.textContent = "FOCUS IN PROGRESS";
+
+            timerInterval = setInterval(updateTimer, 250);
+        }
+    }
+
+    function completeSession() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+
+        remainingMilliseconds = 0;
+
+        timerDisplay.textContent = "00:00";
+
+        progressRing.style.strokeDashoffset = CIRCUMFERENCE;
+
+        focusStats.sessions++;
+
+        focusStats.totalMinutes +=
+            Math.round(totalDuration / 60000);
+
+        saveStats();
+        updateStats();
+
+        status.textContent = "SESSION COMPLETED!";
+
+        resetControls();
+    }
+
+    function endTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+
+        remainingMilliseconds = 0;
+
+        timerDisplay.textContent =
+            formatTime(Number(durationSelect.value) * 60000);
+
+        progressRing.style.strokeDashoffset = 0;
+
+        status.textContent = "SESSION ENDED";
+
+        resetControls();
+    }
+
+    function resetControls() {
+        isPaused = false;
+
+        startButton.disabled = false;
+        pauseButton.disabled = true;
+        pauseButton.textContent = "Pause";
+        endButton.disabled = true;
+
+        durationSelect.disabled = false;
+    }
+
+    function resetTimerDisplay() {
+        const duration =
+            Number(durationSelect.value) * 60 * 1000;
+
+        timerDisplay.textContent = formatTime(duration);
+
+        progressRing.style.strokeDashoffset = 0;
+
+        status.textContent = "READY TO FOCUS";
+    }
+
+    startButton.addEventListener("click", startTimer);
+
+    pauseButton.addEventListener("click", pauseTimer);
+
+    endButton.addEventListener("click", endTimer);
+
+    durationSelect.addEventListener(
+        "change",
+        resetTimerDisplay
+    );
+
+    // Initial setup
+    progressRing.style.strokeDasharray = CIRCUMFERENCE;
+
+    updateStats();
+    resetTimerDisplay();
+
+})();
