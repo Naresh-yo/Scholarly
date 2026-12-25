@@ -1621,6 +1621,10 @@ button {
    SCHOLARLY - DISTRACTION FREE MODE
 ================================= */
 
+/* =================================
+   SCHOLARLY - FOCUS FULLSCREEN
+================================= */
+
 #focusPage.focus-fullscreen {
     position: fixed;
     inset: 0;
@@ -1630,6 +1634,7 @@ button {
     height: 100vh;
     height: 100dvh;
 
+    box-sizing: border-box;
     background: #0b1220;
 
     display: flex;
@@ -1638,7 +1643,7 @@ button {
     justify-content: center;
 
     overflow-y: auto;
-    padding: 30px;
+    padding: 25px;
 }
 
 #focusPage.focus-fullscreen .welcome-section,
@@ -1656,13 +1661,65 @@ button {
 #focusPage.focus-fullscreen .focus-timer-card {
     width: 100%;
     max-width: 600px;
+    padding: 25px;
     background: transparent;
-    box-shadow: none;
     border: none;
+    box-shadow: none;
+    text-align: center;
+}
+
+#focusPage.focus-fullscreen .focus-label {
+    display: block;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+#focusPage.focus-fullscreen .matrix-timer {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    max-width: 85vw;
+    max-height: 85vw;
+    margin: 0 auto 25px;
+}
+
+#focusPage.focus-fullscreen .timer-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#focusPage.focus-fullscreen .timer-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
 #focusPage.focus-fullscreen #focusTimerDisplay {
-    font-size: clamp(65px, 12vw, 110px);
+    font-size: clamp(48px, 7vw, 76px);
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+#focusPage.focus-fullscreen #focusStatus {
+    margin-top: 12px;
+}
+
+#focusPage.focus-fullscreen .focus-duration {
+    text-align: center;
+    margin: 20px auto;
+}
+
+#focusPage.focus-fullscreen .focus-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
 #focusPage.focus-fullscreen #exitFocus {
@@ -1674,12 +1731,25 @@ button {
     display: none;
 }
 
-#focusPage.focus-fullscreen .focus-label {
-    color: #8ebaff;
-}
-
 @media (max-width: 600px) {
     #focusPage.focus-fullscreen {
-        padding: 15px;
+        padding: 12px;
+    }
+
+    #focusPage.focus-fullscreen .focus-timer-card {
+        padding: 10px;
+    }
+
+    #focusPage.focus-fullscreen .matrix-timer {
+        width: 270px;
+        height: 270px;
+    }
+
+    #focusPage.focus-fullscreen #focusTimerDisplay {
+        font-size: 52px;
+    }
+
+    #focusPage.focus-fullscreen .focus-controls button {
+        padding: 12px 16px;
     }
 }
